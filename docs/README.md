@@ -34,6 +34,7 @@ The main Claude Code session acts as the **Engineering Manager** (orchestrator).
 | 13 | [Risks and Failure Modes](13-risks-and-failure-modes.md) | 14 failure modes with mitigations, pre-mortem |
 | 14 | [Implementation Roadmap](14-implementation-roadmap.md) | Step-by-step build plan and acceptance criteria for the team |
 | 15 | [Glossary and References](15-glossary-and-references.md) | Terms, sources, verification notes |
+| ★ | [Expert Roster](expert-roster.md) | **Final six employees**, one-line job descriptions, 24 skills and which agents share them |
 
 ## Suggested reading order
 
