@@ -7,6 +7,7 @@ color: pink
 skills:
   - company-conventions
   - handoff-and-reporting
+  - delivery-workflow
   - git-workflow
   - technical-writing
   - agent-authoring

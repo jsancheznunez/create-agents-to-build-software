@@ -39,6 +39,7 @@ SKILL_KEYS = {
 COLORS = {"red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"}
 PERMISSION_MODES = {"default", "acceptEdits", "auto", "dontAsk", "bypassPermissions", "plan", "manual"}
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+FOUNDATION_SKILLS = ["company-conventions", "handoff-and-reporting", "delivery-workflow"]
 # Every employee must define these (see .claude/skills/agent-authoring/SKILL.md)
 REQUIRED_SECTIONS = [
     "Role", "Responsibilities", "Objectives", "Instructions", "Tasks and deliverables",
@@ -200,6 +201,9 @@ def main():
             if str(skills[s].get("disable-model-invocation", "")).lower() in {"true", "yes", "on", "1"}:
                 errors.append(f"{rel}: skill '{s}' has disable-model-invocation and cannot be preloaded")
             used_skills.setdefault(s, []).append(name)
+        for s_req in FOUNDATION_SKILLS:
+            if s_req not in agent_skills:
+                errors.append(f"{rel}: must preload foundation skill '{s_req}'")
         matrix[name] = set(agent_skills)
         agents[name] = fm
 

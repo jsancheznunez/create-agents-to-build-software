@@ -1,5 +1,7 @@
 # 05 — Collaboration Workflow (Delivery Pipeline)
 
+> **Superseded for day-to-day use.** The official workflow is now the 9-step workflow coordinated by the Project Manager. It is defined in `.claude/skills/delivery-workflow/SKILL.md` and summarised in `CLAUDE.md`. This document is kept as background research.
+
 Subagents cannot talk to each other mid-task by default. Collaboration is a **pipeline of hand-offs**. The orchestrator runs it, and the repository holds the shared state.
 
 ## Pipeline overview

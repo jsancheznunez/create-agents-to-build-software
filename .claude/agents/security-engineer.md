@@ -7,6 +7,7 @@ color: red
 skills:
   - company-conventions
   - handoff-and-reporting
+  - delivery-workflow
   - api-contract-design
   - code-review
   - secure-coding

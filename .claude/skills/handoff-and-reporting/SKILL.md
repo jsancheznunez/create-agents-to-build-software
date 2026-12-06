@@ -9,11 +9,11 @@ Subagents start with an empty conversation and return only their final message. 
 
 ## 0. Communication charter
 
-1. **Chain of command.** The **project-manager** leads delivery work and is the reporting hub: every employee reports to the PM (section 4). The human founder is above the PM and owns the three approval gates. The **orchestrator** coordinates ad-hoc questions and hands delivery work to the PM.
+1. **Chain of command.** The **project-manager** coordinates all employees and runs the 9-step delivery workflow (delivery-workflow skill). It is the reporting hub: every employee reports to the PM (section 4). The client (the human who gives the requirements) is above the PM and approves the final deliverables at step 9. The **orchestrator** coordinates ad-hoc questions and hands delivery work to the PM.
 2. **Who assigns work.** Only the coordinators (project-manager, orchestrator) spawn other agents. Experts never delegate sideways. When you need another role, ask through your final report (`NEXT` or a `QUESTION for <agent>` line under OPEN ISSUES), and the coordinator routes it.
 3. **Write it down.** Durable communication happens through files: specs, ADRs, hand-off notes, reviews, QA reports, PM inbox entries. Chat-only agreements don't exist. Refer to work by id and path (`STORY-004`, `project/architecture/adr/ADR-002-db.md`), never "see above".
 4. **Respect ownership.** Never edit another role's artifact. To change it, raise a **change request** in your report: `CHANGE REQUEST for <owner>: <file/id> - <what and why>`.
-5. **Disagree in the open.** Record the disagreement and your evidence in your report. The tie-breakers are: requirements, the business-analyst; design and contracts, the software-architect; security risk, the security-engineer's assessment, with the human accepting any risk; priorities and plans, the project-manager; anything at a gate, the human.
+5. **Disagree in the open.** Record the disagreement and your evidence in your report. The tie-breakers are: requirements, the business-analyst; design and contracts, the software-architect; security risk, the security-engineer's assessment, with the human accepting any risk; priorities and plans, the project-manager; final approval of the deliverables, the client.
 6. **Be brief and factual.** Lead with the outcome. Separate facts, assumptions and opinions. Never claim something you didn't verify.
 7. **Never leave people waiting silently.** If you are blocked, report BLOCKED immediately, with what you need and from whom.
 
@@ -84,7 +84,7 @@ Every employee reports to the project-manager. There are two channels:
 - Summary: <one or two lines>
 - Artifacts: <paths>
 - Impact on plan: <none | scope | design | schedule | risk - one line>
-- Needs from PM: <nothing | decision | routing to <agent> | human gate>
+- Needs from PM: <nothing | decision | routing to <agent> | question for the client>
 ```
 
 Agents without write access (the orchestrator) report by delegating a short update to project-manager instead.

@@ -8,6 +8,7 @@ color: blue
 skills:
   - company-conventions
   - handoff-and-reporting
+  - delivery-workflow
   - git-workflow
   - architecture-and-adr
   - database-design

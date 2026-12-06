@@ -46,4 +46,4 @@ Sources: completed stories and tasks in `project/backlog.md`, closed bugs, and `
 - [ ] CHANGELOG `[Unreleased]` moved to the new version with today's date.
 - [ ] Release notes written. Installation guide, configuration reference and user manual updated.
 - [ ] Migrations and upgrade steps documented.
-- [ ] **Human approval (Gate 3) received** before tagging, publishing or deploying.
+- [ ] **The client's approval of the final deliverables (delivery-workflow, step 9) received** before merging, tagging, publishing or deploying.

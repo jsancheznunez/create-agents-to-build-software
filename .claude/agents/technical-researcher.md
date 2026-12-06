@@ -7,6 +7,7 @@ color: green
 skills:
   - company-conventions
   - handoff-and-reporting
+  - delivery-workflow
   - tech-stack-selection
   - technical-writing
   - technical-research

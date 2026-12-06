@@ -1,27 +1,19 @@
 ---
 name: project-planning-and-tracking
-description: Delivery pipeline, backlog and sprint planning, task breakdown with owners and dependencies, status.md upkeep, human approval gates, retry limits and escalation. Use when planning work, assigning tasks or reporting progress.
+description: Project Manager techniques within the 9-step delivery workflow - turning work packages into a task backlog (step 4), sprint planning, owners and dependencies, status.md upkeep, client questions, retry limits and escalation. Use when planning work, organising tasks, assigning them or reporting progress.
 ---
 
 # Project planning and tracking
 
-## The delivery pipeline
+## The delivery workflow
 
-```
-INTAKE -> DISCOVERY -> [GATE 1: scope] -> DESIGN -> [GATE 2: design] -> BUILD <-> REVIEW -> VERIFY <-> BUILD -> DOCUMENT & RELEASE -> [GATE 3: release] -> DONE
-```
+The steps, owners, exit criteria and final package are defined in the **delivery-workflow** skill: 1 receive requirements, 2 analyse, 3 design, 4 organise tasks, 5 build, 6 test and report bugs, 7 fix, 8 document, 9 present for approval. This skill covers the PM's planning and tracking techniques within that workflow.
 
-| Phase | Lead agent(s) | Exit artifact |
-|---|---|---|
-| Intake | project-manager | `project/brief.md` |
-| Discovery | business-analyst (+ ux-ui-designer, technical-researcher) | `project/specs/` approved |
-| Design | software-architect (+ database-engineer, devops-engineer, security-engineer) | `project/architecture/` + tasks in backlog |
-| Build | software-developer (+ database-engineer, devops-engineer) | code + hand-off notes |
-| Review | code-reviewer (architect for design questions, security-engineer for sensitive areas) | `project/reviews/` verdict |
-| Verify | qa-tester | `project/qa/reports/` PASS |
-| Document & release | documentation-specialist + devops-engineer | docs, CHANGELOG, release notes |
+**Approval belongs to the client** at step 9. Before then, interrupt the client only with batched, blocking questions. Each question needs a summary, the options and your recommendation.
 
-**Gates belong to the human.** At a gate, stop and present: a summary, the artifacts, open questions, and your recommended decision. Do not continue until the human approves.
+## Step 4: turning work packages into tasks
+
+Each architect work package becomes one or more tasks. A task is a single concern for one owner, small enough for one agent run (roughly under 400 changed lines), and testable on its own. Order the tasks so that foundations come first (project skeleton, schema, contracts and shared types), then vertical slices per story by priority. Mark the tasks that can run in parallel (no overlapping `files`).
 
 ## status.md
 
@@ -29,7 +21,7 @@ INTAKE -> DISCOVERY -> [GATE 1: scope] -> DESIGN -> [GATE 2: design] -> BUILD <-
 
 ```markdown
 # Status - <project>
-Phase: BUILD   Sprint: 2   Updated: 2026-12-05
+Current step: 5 - Build   Sprint: 2   Updated: 2026-12-05
 ## Active
 | Task | Owner | Status | Notes |
 ## Blocked / decisions needed
@@ -59,4 +51,4 @@ A task is ready when: its story is APPROVED, its dependencies are DONE, and its 
 | QA fails the same story three times | Stop and escalate to the human with a summary |
 | Agent returns BLOCKED | Route to the owner of the blocker, or ask the human |
 | Agent returns NEEDS_DECISION | Present the options to the human |
-| Trivial change (typo, copy, one-line fix) | Fast lane: software-developer -> qa-tester, no gates |
+| Trivial change (typo, copy, one-line fix) | Fast lane: steps 4, 5, 6 and 9 only |
