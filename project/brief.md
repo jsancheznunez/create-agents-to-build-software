@@ -81,4 +81,21 @@ The full text, options and recommendations are in `project/status.md` under "Que
 
 ## 9. Clarifications from the CEO
 
-(Pending. The CEO's answers will be copied here verbatim, with the date.)
+**2026-12-06, CEO answer to Q1-Q8, verbatim:**
+
+> "Please proceed with a solution wiotut asking me any question"
+
+**Mapping applied (main session's reading, shown to the CEO; the CEO's sentence is the only CEO statement):** take the PM's recommended option (*) for every question.
+
+| Q | Applied option |
+|---|---|
+| Q1 | A: independent community tool, no county name/seal/logo, "not an official Miami-Dade County service" notice |
+| Q2 | A: stand-alone, permanent pointers to 911 and to the county's official non-emergency channel |
+| Q3 | A / A: non-emergency community issues (8-12 categories); a small group of moderators with a staff login |
+| Q4 | A: anonymous allowed, optional email, up to 3 optional photos, EXIF/GPS stripped, hidden until moderated |
+| Q5 | A: public after moderation, location rounded to about 100 m, no personal data |
+| Q6 | B: English and Spanish at launch; Haitian Creole later |
+| Q7 | Budget A ($0, local/Docker, free/open-source, OpenStreetMap); retention A (12 months); legal: "Later" (so prototype only, accepted risk) |
+| Q8 | A: local prototype with Docker Compose and a seeded demo dataset; no public deployment |
+
+**Standing delegation (2026-12-06):** decisions inside this scope are taken by the PM and recorded as "APPROVED (CEO delegation)", and the CEO reviews them at step 9. Not delegated: merge to main, push, tag, publish, deploy, paid or external services, real county integration, extra personal data beyond Q4 A, anything legal. Anything outside the scope is resolved with the lowest-risk local-prototype option, logged in issues.md as an assumption, and listed in the final report.

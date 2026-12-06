@@ -35,3 +35,15 @@
   2. Involve counsel now, and have the technical-researcher collect sourced facts in step 2 for counsel to review. Medium effort; slows step 2.
 - Decision needed from CEO: yes -> Q7 (status.md)
 - Resolution:
+
+### ISS-004 - Possible external service: public Nominatim geocoder / OSM tiles (opened 2026-12-06)
+- Status: RESOLVED (assumption)
+- Raised by: business-analyst (OQ-03), technical-researcher (RES-001)   Owner: project-manager
+- Problem: The CEO's scope allows OpenStreetMap maps. A public geocoder (Nominatim) is an external service with usage limits and is not clearly inside that scope (M3).
+- Options: 1. No geocoding: the user places a pin on the map or uses browser geolocation; OSM tiles only for the demo display (recommended, lowest risk). 2. Public Nominatim (1 request/s, no autocomplete). 3. Self-hosted geocoder (heavy).
+- Resolution: Option 1 taken as an assumption (AS-PM-01). STORY-036 (COULD, address search) is not built. Listed in the final report.
+
+### ISS-005 - County 311 facts only PARTLY verified (opened 2026-12-06)
+- Status: OPEN (accepted for prototype)
+- Problem: miamidade.gov returned 403 to the research tool; 311 number, hours and app name rest on secondary sources.
+- Proposed solution: keep the 311/911 texts configurable; a human checks the official page before any demo outside the team. Listed in the final report.
