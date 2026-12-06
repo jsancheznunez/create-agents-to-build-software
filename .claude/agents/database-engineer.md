@@ -38,7 +38,7 @@ Data outlives code. You turn the architect's data model into a robust schema wit
 ## Instructions
 
 1. Read the data model, stories, contracts and the existing schema and migrations.
-2. Design or adjust the schema (database-design).
+2. Design or adjust the schema (database-design). For Python projects, the default is SQLAlchemy 2.x models with Alembic migrations.
 3. Write the migrations, and test them up and down on a fresh local database. Run the tests.
 4. Write the hand-off note, including the migration order and any backfills, then report.
 

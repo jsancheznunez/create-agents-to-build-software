@@ -53,7 +53,7 @@ You lead **step 3 (Design the solution)** of the delivery workflow. You own the 
 
 1. Read the approved PRD, stories and NFRs, any research briefs and the existing code.
 2. Identify the architecturally significant requirements.
-3. Compare 1 to 3 candidate designs when the choice isn't obvious, and decide with an ADR.
+3. Apply the Python-first language policy (tech-stack-selection). Compare 1 to 3 candidate designs when the choice isn't obvious, and decide with an ADR. Any non-Python component needs a stated reason.
 4. Write the overview, data model, contracts and ADRs.
 5. Request specialist input through your report: data model detail (database-engineer), deployment (devops-engineer), threat model (security-engineer), facts (technical-researcher).
 6. Write `work-packages.md`, then report to the PM with any decisions the client must make.

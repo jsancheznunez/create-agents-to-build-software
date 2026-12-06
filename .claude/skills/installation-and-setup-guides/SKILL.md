@@ -21,7 +21,7 @@ description: Writing and verifying installation, setup, configuration and troubl
 ## Prerequisites
 | Requirement | Version | Check with |
 |---|---|---|
-| Node.js | 22.x LTS | `node --version` |
+| Python | 3.12+ | `python3 --version` |
 | Docker | 24+ | `docker --version` |
 
 ## 1. Get the code
@@ -31,7 +31,7 @@ Copy `.env.example` to `.env` and set: (table of required variables)
 ## 4. Set up the database
 ## 5. Run the application
 ## 6. Verify it works
-Open http://localhost:3000 - you should see ...; run `npm test` - all tests pass.
+Open http://localhost:8000 - you should see ...; run `pytest` - all tests pass.
 
 ## Next steps
 ## Troubleshooting

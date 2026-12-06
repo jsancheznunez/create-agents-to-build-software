@@ -19,6 +19,20 @@ Every project must support these commands (via npm scripts, a Makefile or a task
 | `test:e2e` | End-to-end tests (Playwright) |
 | `build` | Production build |
 
+### Python projects (the default)
+
+| Command | Python implementation |
+|---|---|
+| `install` | `uv sync` (or `python -m venv .venv && pip install -e ".[dev]"`) |
+| `dev` | `uvicorn app.main:app --reload` (web) or `python -m <package>` (CLI) |
+| `lint` / `format` | `ruff check .` / `ruff format .` |
+| `typecheck` | `mypy src` |
+| `test` | `pytest` (or `python -m unittest discover -s tests` for stdlib-only projects) |
+| `test:e2e` | `pytest tests/e2e` (Playwright for Python) |
+| `build` | `uv build` / `python -m build` (packages), or `docker build` (services) |
+
+Expose these commands through a `Makefile` or `[project.scripts]` / task-runner entries, and pin the Python version in `.python-version` and `requires-python`.
+
 ## Reproducibility
 
 - Commit the lockfiles. Pin runtime versions (`.nvmrc`, `engines`, `.python-version`).

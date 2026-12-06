@@ -16,12 +16,18 @@ description: The company testing strategy - test pyramid, mapping acceptance cri
 
 Aim for many unit tests, fewer integration tests and a focused set of e2e tests that cover every acceptance criterion and the critical journeys.
 
+## Default tooling
+
+- **Python:** pytest, with fixtures, `parametrize` and `tmp_path`. Use `unittest` when the project must use only the standard library. Measure coverage with `coverage.py` or `pytest-cov`.
+- **E2E:** Playwright for Python (`pytest-playwright`) for web UIs, or `subprocess`-driven tests for CLIs.
+- **TypeScript frontends only:** Vitest with Testing Library.
+
 ## Mapping acceptance criteria to tests
 
 Name tests so the mapping is obvious:
 
-```ts
-test('STORY-004 AC2: unknown email shows the same confirmation', async ({ page }) => { ... });
+```python
+def test_story_004_ac2_unknown_email_shows_same_confirmation(page): ...
 ```
 
 QA keeps a traceability table in the QA report: `AC -> test name -> result`.

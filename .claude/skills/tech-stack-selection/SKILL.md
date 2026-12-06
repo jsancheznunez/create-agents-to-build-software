@@ -5,6 +5,20 @@ description: Criteria and process for choosing languages, frameworks, databases,
 
 # Tech stack selection
 
+## Language policy: Python first
+
+**Use Python when it is appropriate**, which is the default for this company. Python is the first choice for:
+- backends and APIs
+- command-line tools
+- scripts and automation, including the company's own tooling
+- data processing, integrations and AI/ML work
+- tests and test tooling
+
+Choose another language only for a concrete reason, and record the reason in the stack ADR:
+- **Browser UI:** client-side code must be JavaScript/TypeScript. Prefer server-rendered Python (Jinja2 templates, optionally with HTMX) when the UI is simple. Use React with TypeScript only when the UI needs rich client-side interactivity.
+- **Platform requirements:** mobile apps, browser extensions, or an existing codebase in another language.
+- **Measured requirements:** a performance or concurrency NFR that Python demonstrably cannot meet, or a client mandate.
+
 ## Process
 
 1. **List the requirements that matter:** platform, NFRs, team and AI familiarity, hosting constraints, licence, budget, integration needs.
@@ -30,10 +44,14 @@ description: Criteria and process for choosing languages, frameworks, databases,
 
 | Need | Default |
 |---|---|
-| Web app (full-stack TypeScript) | Node.js LTS + TypeScript, React (Vite or Next.js), Express/Fastify or Next API routes |
-| Python backend / data-heavy | Python 3.12+, FastAPI, SQLAlchemy, Pydantic |
+| Backend / REST API | **Python 3.12+**, FastAPI, Pydantic v2, SQLAlchemy 2.x + Alembic |
+| Web app with a simple UI | Python (FastAPI or Django) with server-rendered Jinja2 templates (+ HTMX) |
+| Web app with a rich client-side UI | Python API backend + React with TypeScript (Vite) frontend |
+| CLI tool | Python with `argparse` (standard library) or Typer; packaged with `pyproject.toml` |
+| Scripts, automation, data | Python (standard library first; pandas/polars for tabular data) |
 | Relational data | PostgreSQL (SQLite for prototypes and single-user tools) |
-| Testing | Vitest/Jest + Testing Library, pytest, Playwright for e2e |
+| Testing | pytest (unittest if the project must be stdlib-only); Playwright for Python for e2e; Vitest + Testing Library only for a TypeScript frontend |
+| Python tooling | `uv` (or venv + pip) for environments, Ruff for lint and format, mypy for types, `pyproject.toml` as the single config file |
 | Packaging | Docker + docker compose for local and dev |
 | CI | GitHub Actions |
 

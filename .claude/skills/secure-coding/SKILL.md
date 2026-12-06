@@ -44,6 +44,7 @@ description: Secure development practices - OWASP Top 10 defences, input validat
 
 ## Security checks to run (when tools exist in the project)
 
-- Dependency audit: `npm audit --audit-level=high`, `pip-audit`.
+- Dependency audit: `pip-audit` (Python, the default), `npm audit --audit-level=high` (JS frontends).
+- Python static checks: `ruff check --select S` (bandit rules) or `bandit -r src`.
 - Secret scan: `gitleaks detect` or similar.
 - Static analysis: `semgrep --config auto` or the language linter's security rules.

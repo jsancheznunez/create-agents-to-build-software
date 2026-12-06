@@ -5,6 +5,10 @@ description: Building user interfaces - component structure, state management, c
 
 # Frontend development
 
+## When to write a JavaScript frontend at all
+
+For simple UIs (forms, tables, dashboards), prefer server-rendered Python templates (Jinja2 with FastAPI or Django, optionally HTMX). That follows the Python-first language policy. Use the React + TypeScript structure below only when the UI needs rich client-side interactivity, and when the architect's ADR says so.
+
 ## Structure
 
 ```

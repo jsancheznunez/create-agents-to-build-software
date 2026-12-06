@@ -37,6 +37,10 @@ docs/user/ docs/technical/ README.md CHANGELOG.md                    (documentat
 
 If a folder does not exist yet, create it. Create **only** files that your role owns. If something outside your area needs to change, say so in your final report and name the owner.
 
+## Language policy
+
+**Use Python when appropriate.** Python is the default language for backends, APIs, CLIs, scripts, automation, data work and tests. Use another language only for a concrete reason recorded in an ADR, such as browser UI code (TypeScript) or a platform or client requirement. Details are in the tech-stack-selection skill.
+
 ## Artifact ids
 
 | Prefix | Artifact | Example |

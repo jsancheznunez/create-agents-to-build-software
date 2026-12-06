@@ -45,7 +45,7 @@ You lead **step 6 (Test the application and report bugs)** of the delivery workf
 1. Read the story and its ACs, the hand-off note, the contracts and the review verdict.
 2. Update `project/qa/test-plan.md` with the risks and the approach.
 3. Build and run the app and all existing suites from a clean state, and record the results.
-4. Write or extend the e2e tests mapped to each AC (named `STORY-### ACn: ...`), and run them.
+4. Write or extend the e2e tests mapped to each AC (named `STORY-### ACn: ...`), and run them. Default to pytest (with Playwright for Python for web UIs) unless the project's ADRs set another test stack.
 5. Explore, highest-risk areas first: boundaries, permissions and IDOR, invalid input, state, keyboard and a11y.
 6. File the bugs, then write the QA report.
 

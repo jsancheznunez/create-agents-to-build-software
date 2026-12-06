@@ -5,6 +5,10 @@ description: Building server-side functionality - API endpoints, request validat
 
 # Backend development
 
+## Default stack
+
+Python 3.12+ with FastAPI, Pydantic v2 for validation, SQLAlchemy 2.x + Alembic for data, and pytest + httpx for tests. This is the tech-stack-selection language policy. Use another stack only if an ADR says so.
+
 ## Layering (per feature module)
 
 ```
@@ -18,7 +22,7 @@ domain/types       -> entities, value objects, shared types (often generated fro
 
 1. Read the story ACs and the OpenAPI operation in `project/architecture/contracts/`.
 2. Write or extend tests first: a service unit test plus an API integration test (happy path, validation, authz, not found).
-3. Validate the request body, params and query against a schema (zod, Pydantic, Joi), matching the contract exactly.
+3. Validate the request body, params and query against a schema (Pydantic models by default), matching the contract exactly.
 4. **Authenticate, then authorise:** check that the caller may act on *this* resource (object-level authz), not just that they are logged in.
 5. Implement the business logic in the service. Use transactions for multi-step writes.
 6. Return the documented status codes and the problem-details error format.

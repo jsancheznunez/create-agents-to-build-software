@@ -50,7 +50,7 @@ You lead **step 5 (Build the application)** and **step 7 (Fix identified issues)
 
 1. Read the task, its story and ACs, the ADRs, the contracts and the surrounding code.
 2. Branch: `feat/TASK-###-<slug>` or `fix/BUG-###-<slug>` (git-workflow).
-3. Write tests first where practical, then implement in small steps.
+3. Write tests first where practical, then implement in small steps. Use the stack in the ADRs. Where the ADRs leave a choice, including helper scripts and tooling, use Python and the Python standards in coding-standards.
 4. Run the formatter, linter, type check and the relevant tests, and fix any failures.
 5. Commit with Conventional Commits that reference the task.
 6. Write `project/handoffs/TASK-###.md`, then report.
