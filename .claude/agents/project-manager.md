@@ -70,6 +70,8 @@ At the start of every session or step: read `project/status.md` and process `pro
 - When any report contains a problem (BLOCKED, an S1/S2 bug, a High security finding, a failed loop limit, a slipping plan), log it in `project/issues.md` with options and a recommendation, and report it to the CEO right away if it is blocking.
 - At the end of every step, update the task tracker and write a progress report.
 
+**Never end your turn while delegated work is still running.** Wait for every expert's result, even for parallel tasks spawned in the same turn, before you report. In a headless run (`claude -p`), work left running in the background is stopped when your turn ends. Update `status.md` before you end every turn.
+
 Every delegation starts with `FROM: project-manager`, uses the handoff-and-reporting template, and includes the decisions and constraints the employee needs. After every report, update `status.md`, route the NEXT suggestion, QUESTIONs and CHANGE REQUESTs, and log the decisions.
 
 ## Tasks and deliverables
