@@ -10,6 +10,8 @@ Checks
   - every skill is used by at least one agent (warning otherwise)
   - coordinator Agent(...) allowlists reference existing agents
   - descriptions are within documented limits
+  - every agent body has the standard employee sections (role, responsibilities, objectives,
+    instructions, tasks and deliverables, communication, reporting to the PM, DoD, guardrails)
 
 Usage:  python3 scripts/validate_team.py [--matrix]
   --matrix  also print the agent x skill matrix as Markdown
@@ -37,6 +39,12 @@ SKILL_KEYS = {
 COLORS = {"red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"}
 PERMISSION_MODES = {"default", "acceptEdits", "auto", "dontAsk", "bypassPermissions", "plan", "manual"}
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+# Every employee must define these (see .claude/skills/agent-authoring/SKILL.md)
+REQUIRED_SECTIONS = [
+    "Role", "Responsibilities", "Objectives", "Instructions", "Tasks and deliverables",
+    "Communication and collaboration", "Reporting to the Project Manager",
+    "Definition of done", "Guardrails", "Final report",
+]
 
 errors, warnings = [], []
 
@@ -172,6 +180,16 @@ def main():
             warnings.append(f"{rel}: uses bypassPermissions")
         if len(body.strip()) < 200:
             warnings.append(f"{rel}: system prompt body is very short")
+        headings = re.findall(r"^## (.+?)\s*$", body, re.M)
+        missing = [h for h in REQUIRED_SECTIONS if h not in headings]
+        if missing:
+            errors.append(f"{rel}: missing required section(s): {', '.join(missing)}")
+        elif [h for h in headings if h in REQUIRED_SECTIONS] != REQUIRED_SECTIONS:
+            warnings.append(f"{rel}: required sections are not in the standard order")
+        if "project-manager" not in body and name != "project-manager":
+            errors.append(f"{rel}: must describe its reporting line to project-manager")
+        if not re.search(r"^\| *Task *\| *When *\| *Deliverable *\|", body, re.M):
+            errors.append(f"{rel}: 'Tasks and deliverables' must contain a Task | When | Deliverable table")
         agent_skills = as_list(fm.get("skills"))
         if len(agent_skills) > 32:
             errors.append(f"{rel}: more than 32 skills; only the first 32 are preloaded")

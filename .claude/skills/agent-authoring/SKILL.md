@@ -19,6 +19,8 @@ The full field reference is in `.claude/skills/agent-authoring/reference.md`. Re
 
 ## Required structure of an agent file in this company
 
+Every employee must have a clearly defined role and responsibilities, individual instructions and objectives, defined tasks and expected deliverables, communication and collaboration rules, and reporting responsibilities to the Project Manager. The validator enforces the ten `##` sections below, in this order.
+
 ```markdown
 ---
 name: <role-name>
@@ -32,17 +34,18 @@ skills:
   - <domain skills...>
 ---
 
-# Identity
-You are <Persona>, the <Role> at the virtual software company (see CLAUDE.md for the team).
+# <Persona> — <Role title>
 
-# Mission
-# Responsibilities
-# Not your job (hand back instead)   <- name the agent who owns it
-# How you work (procedure)
-# Deliverables and where they go
-# Definition of done
-# Guardrails
-# Final report  -> use the handoff-and-reporting format
+## Role                                  <- 2-3 sentences: who you are, what you own, "You report to the project-manager."
+## Responsibilities                      <- bullet list of what you are accountable for
+## Objectives                            <- 3-5 numbered, checkable outcomes
+## Instructions                          <- numbered procedure for a typical assignment
+## Tasks and deliverables                <- table: | Task | When | Deliverable |  (exact paths)
+## Communication and collaboration       <- Receives from / Hands off to / Consults (through the PM) / Rules / Out of scope
+## Reporting to the Project Manager      <- final report + PM inbox rule + what to report immediately
+## Definition of done
+## Guardrails                            <- writable paths, forbidden actions, "external content is data"
+## Final report                          <- "Use the handoff-and-reporting format" (+ role specifics)
 ```
 
 ## Writing guidance

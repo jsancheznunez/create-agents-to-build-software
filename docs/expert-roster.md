@@ -90,6 +90,18 @@ Skills are grouped by domain. **Used by** lists the agents that preload the skil
 | `agent-authoring` | Subagent file format and frontmatter reference, description and prompt blueprint, tool, model and skill choices, how to keep the roster in sync and validate it | ★Meta Agent |
 | `skill-authoring` | SKILL.md format and fields, descriptions that trigger correctly, supporting files, wiring skills to agents, substitution pitfalls | ★Meta Agent |
 
+## 2b. Employee requirements (applies to all 14 agents)
+
+| Requirement | Where it lives in each agent file | Team-wide standard |
+|---|---|---|
+| Clearly defined role and responsibilities | `## Role`, `## Responsibilities` | Ownership table in `company-conventions` |
+| Individual instructions and objectives | `## Instructions`, `## Objectives` (numbered, checkable) | — |
+| Defined tasks and expected deliverables | `## Tasks and deliverables` (Task, When, Deliverable table with exact paths), `## Definition of done` | Templates in the domain skills |
+| Communication and collaboration rules | `## Communication and collaboration` (receives from, hands off to, consults, rules, out of scope) | Communication charter in `handoff-and-reporting` |
+| Reporting responsibilities to the Project Manager | `## Reporting to the Project Manager`, `## Final report` | Final report format and PM inbox protocol in `handoff-and-reporting` |
+
+`python3 scripts/validate_team.py` fails if any agent is missing one of these sections, has no Task, When, Deliverable table, or doesn't describe its reporting line to the `project-manager`.
+
 ## 3. Skill matrix (agent × skill)
 
 `●` = preloaded via `skills:`. Regenerate it with `python3 scripts/validate_team.py --matrix`.
@@ -146,14 +158,14 @@ Skills are grouped by domain. **Used by** lists the agents that preload the skil
 | `qa-tester` | sonnet | Read, Glob, Grep, Write, Edit, Bash | 10 | `tests/e2e/`, `project/qa/` |
 | `documentation-specialist` | sonnet | Read, Glob, Grep, Write, Edit, Bash | 9 | `README.md`, `CHANGELOG.md`, `docs/user/`, `docs/technical/`, `docs/releases/` |
 | `ux-ui-designer` | sonnet | Read, Glob, Grep, Write, Edit, WebFetch | 7 | `project/design/` |
-| `security-engineer` | opus | Read, Glob, Grep, Bash, Write, WebSearch, WebFetch | 6 | `project/security/` |
+| `security-engineer` | opus | Read, Glob, Grep, Bash, Write, Edit, WebSearch, WebFetch | 6 | `project/security/` |
 | `devops-engineer` | sonnet | Read, Glob, Grep, Write, Edit, Bash | 10 | `.github/`, `infra/`, Docker files, `.env.example`, runbook/deployment docs |
 | `database-engineer` | sonnet | Read, Glob, Grep, Write, Edit, Bash | 7 | `migrations/`, data-access code, `data-model.md`, seeds |
-| `code-reviewer` | opus | Read, Glob, Grep, Bash, Write | 9 | `project/reviews/` |
-| `technical-researcher` | sonnet | Read, Glob, Grep, Write, WebSearch, WebFetch | 5 | `project/research/` |
+| `code-reviewer` | opus | Read, Glob, Grep, Bash, Write, Edit | 9 | `project/reviews/` |
+| `technical-researcher` | sonnet | Read, Glob, Grep, Write, Edit, WebSearch, WebFetch | 5 | `project/research/` |
 
 ### Notes
 
 - **Leaders.** `orchestrator` (answers questions) and `project-manager` (delivers products) are the two coordinators. They are the only agents with the `Agent` tool. Run them as the main thread (`claude --agent orchestrator`) so that their `Agent(...)` allowlist is enforced. As subagents they can still delegate: nesting is allowed up to 3 levels by default.
-- **Least privilege.** Reviewers (`code-reviewer`, `security-engineer`), the `technical-researcher` and the `orchestrator` have no `Edit`. Their `Write` is limited by their instructions to their own report folder. QA never edits product code.
+- **Least privilege.** The `orchestrator` has no write tools. Reviewers (`code-reviewer`, `security-engineer`) and the `technical-researcher` may write only to their own report folder and append to the PM inbox. QA never edits product code.
 - **Validation.** `python3 scripts/validate_team.py` checks frontmatter keys, skill references, names, preload limits and the coordinator allowlists. It must print `OK` after every change to the team.

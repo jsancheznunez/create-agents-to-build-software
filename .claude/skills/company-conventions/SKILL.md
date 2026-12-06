@@ -27,6 +27,7 @@ project/                  working area for the product being built
   security/               threat models, security reviews            (security-engineer)
   qa/                     test-plan.md, reports/, bugs/              (qa-tester)
   sprints/                sprint summaries                           (project-manager)
+  reports/pm-inbox.md     status reports to the PM: APPEND-ONLY for every employee; PM marks entries processed
 src/                      application code                           (software-developer; database-engineer for db/)
 tests/                    unit/ integration/ (developer), e2e/ (qa-tester)
 infra/ .github/ Dockerfile*                                          (devops-engineer)
