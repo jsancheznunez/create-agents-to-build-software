@@ -15,7 +15,7 @@ description: Writing the product specification (PRD), INVEST user stories, Given
 6. Non-functional requirements
 7. Constraints and assumptions
 8. Out of scope
-9. Open questions (answered, or listed for the PM to ask the client, before step 3 starts)
+9. Open questions (answered, or listed for the PM to ask the CEO, before step 3 starts)
 
 ## Story template (`project/specs/stories/STORY-###.md`)
 

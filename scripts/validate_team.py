@@ -39,7 +39,7 @@ SKILL_KEYS = {
 COLORS = {"red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"}
 PERMISSION_MODES = {"default", "acceptEdits", "auto", "dontAsk", "bypassPermissions", "plan", "manual"}
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
-FOUNDATION_SKILLS = ["company-conventions", "handoff-and-reporting", "delivery-workflow"]
+FOUNDATION_SKILLS = ["company-conventions", "handoff-and-reporting", "delivery-workflow", "management-and-approval"]
 # Every employee must define these (see .claude/skills/agent-authoring/SKILL.md)
 REQUIRED_SECTIONS = [
     "Role", "Responsibilities", "Objectives", "Instructions", "Tasks and deliverables",
@@ -219,6 +219,24 @@ def main():
                     t.strip() for t in m.group(1).split(",")}
                 if name == "orchestrator" and missing:
                     warnings.append(f"orchestrator: Agent(...) allowlist is missing {sorted(missing)}")
+
+    # ---- CEO approval gate (management-and-approval): the hook must exist and be wired
+    gate = ROOT / ".claude" / "hooks" / "ceo_approval_gate.py"
+    settings_path = ROOT / ".claude" / "settings.json"
+    if not gate.is_file():
+        errors.append(".claude/hooks/ceo_approval_gate.py: missing (CEO approval gate)")
+    try:
+        import json
+        settings = json.loads(settings_path.read_text(encoding="utf-8"))
+        wired = any(
+            "Bash" in str(entry.get("matcher", ""))
+            and any("ceo_approval_gate.py" in str(h.get("command", "")) for h in entry.get("hooks", []))
+            for entry in settings.get("hooks", {}).get("PreToolUse", [])
+        )
+        if not wired:
+            errors.append(".claude/settings.json: PreToolUse hook for Bash must run ceo_approval_gate.py")
+    except (OSError, ValueError) as exc:
+        errors.append(f".claude/settings.json: cannot read ({exc})")
 
     for s in skills:
         if s not in used_skills:

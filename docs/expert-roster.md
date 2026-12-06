@@ -1,6 +1,6 @@
 # Expert Roster: AI Employees and Their Skills
 
-This is the roster of the virtual software company **as implemented**. There are 14 Claude Code subagents in `.claude/agents/` and 34 shared skills in `.claude/skills/<skill-name>/SKILL.md`. Each agent preloads its skills through the `skills:` frontmatter field. A skill is written once and shared by every agent that lists it. CLAUDE.md in the repo root explains how to use the team.
+This is the roster of the virtual software company **as implemented**. There are 14 Claude Code subagents in `.claude/agents/` and 35 shared skills in `.claude/skills/<skill-name>/SKILL.md`. Each agent preloads its skills through the `skills:` frontmatter field. A skill is written once and shared by every agent that lists it. CLAUDE.md in the repo root explains how to use the team.
 
 > **History.** This file supersedes the roster in [03](03-team-roster-and-roles.md). It started with the six core employees (rows 1–6). The implementation added an **orchestrator**, a **meta agent** and six specialists (rows 7–14), and gave some core roles extra skills: `expert-routing-and-synthesis` for the PM, `technical-research` for the BA, `threat-modeling`, `deployment-and-infrastructure`, `performance-and-scalability` and `technical-research` for the architect, and `accessibility-wcag` for the developer and QA. The workflow, permissions, quality gates and templates from docs 04–14 still apply.
 
@@ -8,23 +8,23 @@ This is the roster of the virtual software company **as implemented**. There are
 
 The project-manager coordinates all employees through nine steps (`delivery-workflow` skill):
 
-1. Receive the requirements from the client (**PM**).
+1. Receive the requirements from the CEO (**PM**).
 2. Analyse them (**business-analyst**).
-3. Design the solution (**software-architect**).
+3. Design the solution (**software-architect**). The CEO approves the design (approval request M1) before step 4.
 4. Organise the development tasks (**PM**).
 5. Build (**software-developer**).
 6. Test and report bugs (**qa-tester**).
 7. Fix the issues (**software-developer**), then go back to step 6.
 8. Document (**documentation-specialist**).
-9. Present the final deliverables for the client's approval (**PM**).
+9. Present the final deliverables for the CEO's approval (**PM**). Publishing or deploying needs a separate CEO approval (M7).
 
-The specialists support the steps when the PM brings them in.
+The specialists support the steps when the PM brings them in. Throughout, the PM requests CEO approval for every major decision, sends progress reports, tracks completed and pending tasks, and reports problems with proposed solutions (`management-and-approval` skill).
 
 ## 1. Employees: one-line job descriptions
 
 | # | Employee | Agent `name` | One-line job description | Origin |
 |---|---|---|---|---|
-| 1 | Project Manager | `project-manager` | Coordinates all employees through the 9-step workflow: receives the requirements, organises the development tasks, tracks progress in `project/status.md`, and presents the final deliverables for the client's approval. | Core roster (replaces: Engineering Manager (orchestrator)) |
+| 1 | Project Manager | `project-manager` | Coordinates all employees through the 9-step workflow: receives the requirements, organises the development tasks, tracks progress in `project/status.md`, and requests CEO approval for major decisions, reports progress and problems with proposed solutions, and presents the final deliverables for the CEO's approval. | Core roster (replaces: Engineering Manager (orchestrator)) |
 | 2 | Business Analyst | `business-analyst` | Analyses business needs and turns them into a software specification: requirements, user stories and testable acceptance criteria. | Core roster (replaces: Product Manager) |
 | 3 | Software Architect | `software-architect` | Designs the application's architecture, database schema, API contracts and technology stack, records decisions as ADRs, breaks the design into tasks, and reviews code against it. | Core roster (replaces: Software Architect) |
 | 4 | Software Developer | `software-developer` | Builds the frontend, backend and application features to the architecture and specs, with unit/integration tests and a working build. | Core roster (replaces: Backend + Frontend Engineer (and CI from DevOps)) |
@@ -48,6 +48,7 @@ Skills are grouped by domain. **Used by** lists the agents that preload the skil
 | Skill (`.claude/skills/…`) | What it teaches | Used by |
 |---|---|---|
 | `delivery-workflow` | The official 9-step workflow coordinated by the PM: requirements → analysis → design → task organisation → build → test and bug reports → fixes → documentation → final approval. Lead and supporting roles, exit criteria, loops, the final delivery package | ★Project Manager, **all 14 agents** |
+| `management-and-approval` | CEO governance: which major decisions (M1-M7) need CEO approval and how the PM requests it (`APR-###`), progress reports, the task tracker, problems with proposed solutions (`ISS-###`), and the rule that nothing is published or deployed without CEO approval, backed by the `ceo_approval_gate.py` hook | ★Project Manager, **all 14 agents** |
 | `company-conventions` | Repo layout, artifact front matter, ids (`STORY-`, `ADR-`, `TASK-`, `BUG-`), the status vocabulary, naming | ★Project Manager, **all 14 agents** |
 | `handoff-and-reporting` | Delegation message template, hand-off notes, the `STATUS / SUMMARY / ARTIFACTS / OPEN ISSUES / NEXT` final report, when to return `BLOCKED` / `NEEDS_DECISION` | ★Project Manager, **all 14 agents** |
 | `git-workflow` | Branch naming, Conventional Commits, worktrees for parallel work, PR content, what never to do (force-push, commit secrets) | ★Software Developer, Meta Agent, Project Manager, Software Architect, QA Tester, Documentation Specialist, DevOps Engineer, Database Engineer, Code Reviewer |
@@ -116,6 +117,7 @@ Skills are grouped by domain. **Used by** lists the agents that preload the skil
 | Defined tasks and expected deliverables | `## Tasks and deliverables` (Task, When, Deliverable table with exact paths), `## Definition of done` | Templates in the domain skills |
 | Communication and collaboration rules | `## Communication and collaboration` (receives from, hands off to, consults, rules, out of scope) | Communication charter in `handoff-and-reporting` |
 | Reporting responsibilities to the Project Manager | `## Reporting to the Project Manager`, `## Final report` | Final report format and PM inbox protocol in `handoff-and-reporting` |
+| CEO approval of major decisions | `## Guardrails` (major decisions go up as `NEEDS_DECISION`; never publish or deploy without approval) | `management-and-approval`, enforced by `.claude/hooks/ceo_approval_gate.py` |
 
 `python3 scripts/validate_team.py` fails if any agent is missing one of these sections, has no Task, When, Deliverable table, or doesn't describe its reporting line to the `project-manager`.
 
@@ -145,6 +147,7 @@ Skills are grouped by domain. **Used by** lists the agents that preload the skil
 | git-workflow |  | ● | ● | ● | ● | ● |  | ● | ● |  | ● | ● |  |  | 9 |
 | handoff-and-reporting | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | 14 |
 | installation-and-setup-guides |  |  |  | ● | ● |  |  |  |  |  |  | ● |  |  | 3 |
+| management-and-approval | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | 14 |
 | performance-and-scalability |  | ● | ● |  |  |  |  |  |  |  | ● |  |  |  | 3 |
 | project-planning-and-tracking |  |  |  |  |  |  |  | ● |  |  | ● |  |  |  | 2 |
 | release-notes-and-changelog |  |  |  | ● | ● |  |  | ● |  |  |  |  |  |  | 3 |
@@ -159,9 +162,10 @@ Skills are grouped by domain. **Used by** lists the agents that preload the skil
 | user-manuals | ● |  |  |  | ● |  |  |  |  |  |  |  |  |  | 2 |
 | user-stories-and-acceptance-criteria | ● |  |  |  |  |  |  | ● | ● |  |  | ● |  | ● | 5 |
 | ux-design |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | 1 |
-| **skills per agent** | **9** | **10** | **8** | **11** | **10** | **7** | **5** | **10** | **11** | **7** | **19** | **17** | **6** | **8** | |
+| **skills per agent** | **10** | **11** | **9** | **12** | **11** | **8** | **6** | **11** | **12** | **8** | **20** | **18** | **7** | **9** | |
+| **skills per agent** | **10** | **11** | **9** | **12** | **11** | **8** | **6** | **11** | **12** | **8** | **20** | **18** | **7** | **9** | |
 
-34 skills in total. 29 are shared by two or more agents. 5 are used by a single agent: `agent-authoring`, `backend-development`, `exploratory-and-regression-testing`, `skill-authoring`, `ux-design`.
+36 skills in total. 31 are shared by two or more agents. 5 are used by a single agent: `agent-authoring`, `backend-development`, `exploratory-and-regression-testing`, `skill-authoring`, `ux-design`.
 
 ## 4. Agent configuration summary
 

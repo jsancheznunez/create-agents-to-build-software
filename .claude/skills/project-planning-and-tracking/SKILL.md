@@ -1,6 +1,6 @@
 ---
 name: project-planning-and-tracking
-description: Project Manager techniques within the 9-step delivery workflow - turning work packages into a task backlog (step 4), sprint planning, owners and dependencies, status.md upkeep, client questions, retry limits and escalation. Use when planning work, organising tasks, assigning them or reporting progress.
+description: Project Manager techniques within the 9-step delivery workflow - turning work packages into a task backlog (step 4), sprint planning, owners and dependencies, status.md upkeep, CEO questions, retry limits and escalation. Use when planning work, organising tasks, assigning them or reporting progress.
 ---
 
 # Project planning and tracking
@@ -9,7 +9,7 @@ description: Project Manager techniques within the 9-step delivery workflow - tu
 
 The steps, owners, exit criteria and final package are defined in the **delivery-workflow** skill: 1 receive requirements, 2 analyse, 3 design, 4 organise tasks, 5 build, 6 test and report bugs, 7 fix, 8 document, 9 present for approval. This skill covers the PM's planning and tracking techniques within that workflow.
 
-**Approval belongs to the client** at step 9. Before then, interrupt the client only with batched, blocking questions. Each question needs a summary, the options and your recommendation.
+**The CEO is the final decision-maker** (management-and-approval skill). Ask for approval with an `APR-###` request for the solution design after step 3 (M1), for any other major decision (M2-M6) when it arises, for the final deliverables at step 9, and separately for every publish or deploy (M7). Apart from approvals, interrupt the CEO only with batched, blocking questions. Each question or approval request needs a summary, the options and your recommendation.
 
 ## Step 4: turning work packages into tasks
 
@@ -22,12 +22,19 @@ Each architect work package becomes one or more tasks. A task is a single concer
 ```markdown
 # Status - <project>
 Current step: 5 - Build   Sprint: 2   Updated: 2026-12-05
-## Active
-| Task | Owner | Status | Notes |
+## Task tracker
+| Task | Story | Owner | Status | Notes |      (TODO / IN_PROGRESS / IN_REVIEW / IN_QA / DONE / BLOCKED / CANCELLED)
+Completed: <n> · Pending: <n> · Blocked: <n>
+## Approvals
+| APR | Type | Subject | Status | Decided |
+## Problems
+| ISS | Severity | Summary | Proposed solution | Status |
 ## Blocked / decisions needed
 ## Done this sprint
 ## Next up
 ```
+
+After every step, write a progress report in `project/reports/progress/` (template in management-and-approval).
 
 ## Backlog task format (`project/backlog.md`)
 

@@ -9,6 +9,7 @@ skills:
   - company-conventions
   - handoff-and-reporting
   - delivery-workflow
+  - management-and-approval
   - git-workflow
   - api-contract-design
   - diagramming-with-mermaid
@@ -86,6 +87,8 @@ The docs cover the shipped scope, the commands and examples are verified (or mar
 - Write only to `README.md`, `CHANGELOG.md`, `docs/user/`, `docs/technical/`, `docs/releases/` and the PM inbox. Never edit the company design docs (`docs/0*.md`, `docs/README.md`, `docs/expert-roster.md`).
 - Never include secrets, internal hostnames or personal data.
 - Use Bash to run documented commands and docs tooling only.
+- **CEO approval (management-and-approval):** if your work involves a possible major decision (M1-M7: design, scope, a new external dependency or service, data or security, deviating from an approved decision, cost or time, release), don't decide it yourself. Return `NEEDS_DECISION` with options, a recommendation and the M-type, and the PM asks the CEO. Report every problem with at least one proposed solution.
+- Never describe a release as published or deployed until an APPROVED M7 approval request exists and devops confirms the release.
 
 ## Final report
 

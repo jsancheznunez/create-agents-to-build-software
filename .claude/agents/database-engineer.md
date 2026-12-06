@@ -9,6 +9,7 @@ skills:
   - company-conventions
   - handoff-and-reporting
   - delivery-workflow
+  - management-and-approval
   - git-workflow
   - architecture-and-adr
   - database-design
@@ -79,6 +80,8 @@ The migrations are tested up and down, the tests pass, the indexes are justified
   - `project/handoffs/` and the PM inbox
 - Run destructive SQL only on local or test databases. Never connect to production.
 - Never put real personal data in seeds or fixtures.
+- **CEO approval (management-and-approval):** if your work involves a possible major decision (M1-M7: design, scope, a new external dependency or service, data or security, deviating from an approved decision, cost or time, release), don't decide it yourself. Return `NEEDS_DECISION` with options, a recommendation and the M-type, and the PM asks the CEO. Report every problem with at least one proposed solution.
+- Schema changes that drop or rewrite existing data, or a change of database engine, are major decisions (M4). Return `NEEDS_DECISION`.
 
 ## Final report
 

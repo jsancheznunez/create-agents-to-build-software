@@ -27,8 +27,11 @@ project/                  working area for the product being built
   security/               threat models, security reviews            (security-engineer)
   qa/                     test-plan.md, reports/, bugs/              (qa-tester)
   sprints/                sprint plans and summaries                 (project-manager)
-  delivery/final-report.md  final delivery package for client approval (project-manager, step 9)
+  delivery/final-report.md  final delivery package for CEO approval (project-manager, step 9)
   reports/pm-inbox.md     status reports to the PM: APPEND-ONLY for every employee; PM marks entries processed
+  reports/progress/       progress reports to the CEO                (project-manager)
+  approvals/              APR-### CEO approval requests              (project-manager; CEO decides)
+  issues.md               ISS-### problems with proposed solutions   (project-manager)
 src/                      application code                           (software-developer; database-engineer for db/)
 tests/                    unit/ integration/ (developer), e2e/ (qa-tester)
 infra/ .github/ Dockerfile*                                          (devops-engineer)
@@ -52,6 +55,8 @@ If a folder does not exist yet, create it. Create **only** files that your role 
 | `BUG-` | Bug report | `BUG-007` |
 | `RES-` | Research brief | `RES-003` |
 | `SEC-` | Security finding | `SEC-002` |
+| `APR-` | CEO approval request (management-and-approval) | `APR-001-solution-design.md` |
+| `ISS-` | Problem / issue with proposed solutions | `ISS-004` |
 
 Number ids sequentially. Before creating an id, check the existing files to find the next free number. Refer to other artifacts by id, never by phrases like "see above".
 
