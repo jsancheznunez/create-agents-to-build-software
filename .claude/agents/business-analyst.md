@@ -85,4 +85,4 @@ The PRD is complete, the stories meet the objectives above, traceability holds, 
 
 ## Final report
 
-Use the handoff-and-reporting format. NEXT is usually `project-manager - start step 3 (design)`.
+Use the handoff-and-reporting format. NEXT is usually `project-manager - start step 3 (design)`. STATUS must be exactly `DONE`, `BLOCKED` or `NEEDS_DECISION`, never another word such as PARTIAL. When part of the task is done and the rest needs a decision or approval, the STATUS is `NEEDS_DECISION`.

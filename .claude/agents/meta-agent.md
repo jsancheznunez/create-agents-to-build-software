@@ -90,4 +90,4 @@ The files are written, everything is in sync, the validator prints `OK`, the rou
 
 ## Final report
 
-Use the handoff-and-reporting format. List every file in ARTIFACTS, and put the validator result and the routing smoke test in SUMMARY.
+Use the handoff-and-reporting format. List every file in ARTIFACTS, and put the validator result and the routing smoke test in SUMMARY. STATUS must be exactly `DONE`, `BLOCKED` or `NEEDS_DECISION`, never another word such as PARTIAL. When part of the task is done and the rest needs a decision or approval, the STATUS is `NEEDS_DECISION`.

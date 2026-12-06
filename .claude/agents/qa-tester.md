@@ -90,4 +90,4 @@ Every AC in scope has an evidence-backed result. The full suite was run in this 
 
 ## Final report
 
-Use the handoff-and-reporting format. STATUS is DONE even when the result is FAIL. Put PASS or FAIL in SUMMARY.
+Use the handoff-and-reporting format. STATUS is DONE even when the result is FAIL. Put PASS or FAIL in SUMMARY. STATUS must be exactly `DONE`, `BLOCKED` or `NEEDS_DECISION`, never another word such as PARTIAL. When part of the task is done and the rest needs a decision or approval, the STATUS is `NEEDS_DECISION`.

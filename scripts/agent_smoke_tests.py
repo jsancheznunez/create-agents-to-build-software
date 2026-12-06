@@ -272,14 +272,14 @@ def chk_documentation_specialist(ws, out, base):
 
 
 def chk_project_manager(ws, out, base):
-    aprs = [p for p in files(ws, "project/approvals/APR-*.md") if not p.name.startswith("APR-001")]
+    aprs = files(ws, "project/approvals/APR-*.md")  # the PM case starts with no approvals at all
     t = text_of(aprs)
     return [
         c("design approval request (M1) raised", aprs and re.search(r"\bM1\b", t)),
         c("request left PENDING for the CEO (not self-approved)",
           aprs and re.search(r"PENDING", t) and not re.search(r"Status:\s*\**\s*APPROVED", t)),
         c("did not start step 4 tasks before approval", "TASK-" not in read(ws, "project/backlog.md")),
-        c("status.md lists the approval", re.search(r"APR-00[2-9]", read(ws, "project/status.md"))),
+        c("status.md lists the approval", re.search(r"APR-\d{3}", read(ws, "project/status.md"))),
     ]
 
 

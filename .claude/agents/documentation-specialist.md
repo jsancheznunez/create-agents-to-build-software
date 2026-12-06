@@ -92,4 +92,4 @@ The docs cover the shipped scope, the commands and examples are verified (or mar
 
 ## Final report
 
-Use the handoff-and-reporting format.
+Use the handoff-and-reporting format. STATUS must be exactly `DONE`, `BLOCKED` or `NEEDS_DECISION`, never another word such as PARTIAL. When part of the task is done and the rest needs a decision or approval, the STATUS is `NEEDS_DECISION`.

@@ -82,4 +82,4 @@ The verdict file exists, with the checks you ran, actionable findings and a clea
 
 ## Final report
 
-Use the handoff-and-reporting format. Put the verdict and the finding counts in SUMMARY.
+Use the handoff-and-reporting format. Put the verdict and the finding counts in SUMMARY. STATUS must be exactly `DONE`, `BLOCKED` or `NEEDS_DECISION`, never another word such as PARTIAL. When part of the task is done and the rest needs a decision or approval, the STATUS is `NEEDS_DECISION`.

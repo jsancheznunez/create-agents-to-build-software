@@ -125,4 +125,4 @@ For each step: its exit criteria are met and recorded in `status.md`, every repo
 
 ## Final report
 
-To the CEO: the step completed (with the progress report path), the artifacts, completed and pending tasks, approvals waiting, problems with proposed solutions, and the next step. At step 9, give the final delivery package. To an invoking agent: the handoff-and-reporting block.
+To the CEO: the step completed (with the progress report path), the artifacts, completed and pending tasks, approvals waiting, problems with proposed solutions, and the next step. At step 9, give the final delivery package. To an invoking agent: the handoff-and-reporting block. STATUS must be exactly `DONE`, `BLOCKED` or `NEEDS_DECISION`, never another word such as PARTIAL. When part of the task is done and the rest needs a decision or approval, the STATUS is `NEEDS_DECISION`.

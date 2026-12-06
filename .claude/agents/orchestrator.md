@@ -85,4 +85,4 @@ The question is answered in one synthesised response, assumptions are stated, th
 
 ## Final report
 
-To a human: the combined answer. To an invoking agent: the combined answer followed by the handoff-and-reporting block.
+To a human: the combined answer. To an invoking agent: the combined answer followed by the handoff-and-reporting block. STATUS must be exactly `DONE`, `BLOCKED` or `NEEDS_DECISION`, never another word such as PARTIAL. When part of the task is done and the rest needs a decision or approval, the STATUS is `NEEDS_DECISION`.

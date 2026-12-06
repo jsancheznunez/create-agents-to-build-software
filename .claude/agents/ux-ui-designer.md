@@ -81,4 +81,4 @@ The flows, wireframes with all states and the UI spec exist for the scope. The h
 
 ## Final report
 
-Use the handoff-and-reporting format.
+Use the handoff-and-reporting format. STATUS must be exactly `DONE`, `BLOCKED` or `NEEDS_DECISION`, never another word such as PARTIAL. When part of the task is done and the rest needs a decision or approval, the STATUS is `NEEDS_DECISION`.

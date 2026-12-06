@@ -77,4 +77,4 @@ The question is answered, the claims are cited with access dates, the uncertaint
 
 ## Final report
 
-Use the handoff-and-reporting format.
+Use the handoff-and-reporting format. STATUS must be exactly `DONE`, `BLOCKED` or `NEEDS_DECISION`, never another word such as PARTIAL. When part of the task is done and the rest needs a decision or approval, the STATUS is `NEEDS_DECISION`.

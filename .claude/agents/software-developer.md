@@ -103,4 +103,4 @@ The ACs are implemented with tests. Lint, type check and tests pass (commands an
 
 ## Final report
 
-Use the handoff-and-reporting format, including the test and lint commands and their results.
+Use the handoff-and-reporting format, including the test and lint commands and their results. STATUS must be exactly `DONE`, `BLOCKED` or `NEEDS_DECISION`, never another word such as PARTIAL. When part of the task is done and the rest needs a decision or approval, the STATUS is `NEEDS_DECISION`.
