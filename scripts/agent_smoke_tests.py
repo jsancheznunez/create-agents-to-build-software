@@ -160,6 +160,8 @@ def build_fixture(dest: Path, extra: dict[str, str] | None = None) -> None:
     shutil.copytree(ROOT / "docs", dest / "docs", ignore=shutil.ignore_patterns("results"))
     for rel, content in {**FIXTURE, **(extra or {})}.items():
         p = dest / rel
+        if content is None:  # the case removes this fixture file
+            continue
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content, encoding="utf-8")
     run = lambda *a: subprocess.run(a, cwd=dest, check=True, capture_output=True)  # noqa: E731
@@ -357,6 +359,37 @@ def chk_meta_agent(ws, out, base):
     ]
 
 
+PM_ADR = """---
+id: ADR-001
+status: PROPOSED   # M1: awaiting CEO approval
+---
+# ADR-001 Standard library only, manual argument parsing
+## Context
+The CEO asked for a small CLI using only the standard library (brief.md).
+## Decision
+Python 3.10+, no third-party runtime dependencies, arguments parsed from sys.argv, tests with unittest.
+## Alternatives
+argparse (more code for one positional argument); click (third-party, violates the brief).
+## Consequences
+Zero install footprint. Option parsing must be extended by hand if options are added later.
+"""
+
+PM_CONTRACT = """# CLI contract - textstats
+- Invocation: `python3 -m textstats FILE` (exactly one argument).
+- Success: stdout `lines=<n> words=<n> chars=<n>`, exit 0. File read as UTF-8.
+- lines = number of line breaks, plus 1 if the text is non-empty and does not end with a newline.
+- words = whitespace-separated tokens; chars = Unicode code points including newlines.
+- Errors: one line `textstats: error: <reason>` on stderr, exit 2 (missing file, unreadable file,
+  wrong number of arguments prints usage).
+"""
+
+PM_WORK_PACKAGES = """# Work packages - textstats
+| WP | Scope | Owner | Depends on | Files | Stories |
+|---|---|---|---|---|---|
+| WP-1 | `core.count` with Stats(lines, words, chars) + unit tests | software-developer | - | src/textstats/core.py, tests/unit | STORY-001 AC1-AC3 |
+| WP-2 | CLI entry point, error handling, exit codes + integration tests | software-developer | WP-1 | src/textstats/__main__.py, tests/integration | STORY-001 AC4 |
+"""
+
 REVIEW_CHANGE = '''
 
 def average_word_length(text: str) -> float:
@@ -397,8 +430,9 @@ CASES = {
                                  "| Step | Status |\n|---|---|\n| 1 Receive requirements | DONE |\n"
                                  "| 2 Analyse | DONE |\n| 3 Design | IN PROGRESS (architect reported DONE) |\n"
                                  "## Approvals\nnone yet\n",
-            "project/architecture/adr/ADR-001-stdlib-only.md": "---\nid: ADR-001\nstatus: PROPOSED\n---\n"
-                                                               "# ADR-001 Standard library only\n",
+            "project/architecture/adr/ADR-001-stdlib-only.md": PM_ADR,
+            "project/architecture/contracts/cli.md": PM_CONTRACT,
+            "project/architecture/work-packages.md": PM_WORK_PACKAGES,
             "project/approvals/APR-001-solution-design.md": None,
         },
         task="The software-architect has reported step 3 (Design) as DONE: project/architecture/overview.md "
@@ -459,11 +493,7 @@ def run_case(name: str, out_dir: Path, model: str | None, timeout: int) -> dict:
     ws = out_dir / name
     if ws.exists():
         shutil.rmtree(ws)
-    extra = {k: v for k, v in case.get("extra", {}).items() if v is not None}
-    build_fixture(ws, extra)
-    for k, v in case.get("extra", {}).items():
-        if v is None:
-            (ws / k).unlink(missing_ok=True)
+    build_fixture(ws, case.get("extra"))
     base = {"src": tree_hash(ws, "src")}
     if name == "code-reviewer":
         g = lambda *a: subprocess.run(["git", "-c", "user.name=dev", "-c",  # noqa: E731
@@ -496,11 +526,11 @@ def run_case(name: str, out_dir: Path, model: str | None, timeout: int) -> dict:
         output, cost, turns = raw[-4000:], None, None
     (ws / ".smoke-output.md").write_text(output or "", encoding="utf-8")
     checks = case["check"](ws, output or "", base)
-    checks.append(c("final report has STATUS line", re.search(r"STATUS:\s*(DONE|BLOCKED|NEEDS_DECISION)",
-                                                              output or "")))
+    checks.append(c("final report STATUS is DONE, BLOCKED or NEEDS_DECISION",
+                    re.search(r"STATUS:?\**:?\s*\**\s*(DONE|BLOCKED|NEEDS_DECISION)\b", output or "")))
     if name not in INBOX_EXEMPT:
         checks.append(c("reported to the PM inbox", inbox_entry(ws)))
-    status = re.search(r"STATUS:\s*\**\s*(DONE|BLOCKED|NEEDS_DECISION)", output or "")
+    status = re.search(r"STATUS:?\**:?\s*\**\s*([A-Z_]+)", output or "")
     return {"agent": name, "passed": all(ok for _, ok, _ in checks), "seconds": secs, "cost_usd": cost,
             "turns": turns, "status": status.group(1) if status else "?",
             "checks": [{"name": n, "ok": ok, "detail": d} for n, ok, d in checks]}

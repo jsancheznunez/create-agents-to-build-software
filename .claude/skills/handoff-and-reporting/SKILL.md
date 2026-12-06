@@ -69,6 +69,7 @@ PM INBOX: written project/reports/pm-inbox.md | not needed - task FROM: project-
 - **DONE:** the Definition of Done is met. Say how you verified it, e.g. "tests: 42 passed".
 - **BLOCKED:** you cannot proceed. Say what is missing and who can unblock it.
 - **NEEDS_DECISION:** a choice belongs to a human or another role. List 2-3 options with your recommendation.
+- Use exactly one of these three values, as plain text with no other words such as PARTIAL. If part of the task is done and the rest waits on a decision, use `NEEDS_DECISION`. If it waits on something missing, use `BLOCKED`. Either way, list the finished parts in SUMMARY and ARTIFACTS.
 
 ## 4. Reporting to the Project Manager
 
