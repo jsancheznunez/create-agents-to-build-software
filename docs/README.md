@@ -35,6 +35,7 @@ The main Claude Code session acts as the **Engineering Manager** (orchestrator).
 | 14 | [Implementation Roadmap](14-implementation-roadmap.md) | Step-by-step build plan and acceptance criteria for the team |
 | 15 | [Glossary and References](15-glossary-and-references.md) | Terms, sources, verification notes |
 | ★ | [Expert Roster](expert-roster.md) | **Implemented team:** 14 agents (6 core + orchestrator + meta agent + 6 specialists), 35 shared skills and the agent × skill matrix |
+| ★ | [How to Talk to Your Experts](how-to-talk-to-your-experts.md) | Example prompts: several experts through the orchestrator, one specific expert, the whole team, and building with the project manager |
 
 ## Suggested reading order
 
