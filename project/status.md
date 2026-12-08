@@ -1,5 +1,5 @@
 # Status - Miami-Dade public incident reporting app
-Current step: 5 - Build, sprint 1 (TASK-001 first)        Updated: 2026-12-08
+Current step: 5 - Build (reduced scope, see ISS-008)        Updated: 2026-12-08
 Overall: GREEN - steps 1-4 done; APR-001..003 approved under CEO delegation; build started.
 
 | Step | Status | Owner | Output |
@@ -25,9 +25,14 @@ Overall: GREEN - steps 1-4 done; APR-001..003 approved under CEO delegation; bui
 | DB / security / devops reviews | specialists | DONE | applied |
 | APR M1/M4/M6 | project-manager | DONE | project/approvals/ |
 | Backlog and sprints | project-manager | DONE | project/backlog.md (TASK-001..020; 15 MUST), sprints 1-2 |
-| TASK-001 skeleton (A+B) | software-developer | DONE (review pending, batched) | commit 9f7c6a9; 734 tests pass on py3.13 |
-| TASK-002+003 data model and domain core | software-developer | IN_PROGRESS | one run |
-| TASK-005..009 public side; TASK-010..014 staff side; TASK-004+015 packaging and seed | software-developer | TODO | lean plan: 3 larger runs, one batched code review, then QA |
+| TASK-001 skeleton | software-developer | DONE (review pending) | 9f7c6a9 |
+| TASK-002+003 data model, domain core | software-developer | DONE (review pending) | b537086 |
+| TASK-005 photos | software-developer | DONE (review pending) | f1eb230 |
+| TASK-008, 010, 011 pages, staff sign-in, accounts | software-developer | DONE (review pending) | bec83be |
+| TASK-006+007 report wizard | software-developer | IN_PROGRESS | partial files uncommitted; developer verifies and completes |
+| TASK-009 browse, TASK-012 moderation, TASK-014 retention | software-developer | TODO | next run |
+| TASK-004 packaging, TASK-015 demo data | devops / developer | TODO | |
+| TASK-013, 016, 017, 018, 019, 020 | - | DEFERRED | scope reduction, ISS-008 |
 
 ## Approvals
 | APR | Type | Subject | Status | Decided |
@@ -45,6 +50,7 @@ Overall: GREEN - steps 1-4 done; APR-001..003 approved under CEO delegation; bui
 | ISS-004 | Low | Geocoder/OSM external service | Resolved by assumption: no geocoder |
 | ISS-005 | Low | 311 facts partly verified | Open: human check before outside demo |
 | ISS-006 | Low | uv denied; tests on host Python 3.13 | Mitigated, in final report |
+| ISS-008 | Medium | Scope reduced to fit usage budget: TASK-013 and optional tasks deferred | Logged; CEO reviews at step 9 |
 | ISS-007 | Low | Leaflet 1.9.3 vendored instead of 1.9.4 | Mitigated, in final report |
 
 ## Decisions log
@@ -60,6 +66,9 @@ Overall: GREEN - steps 1-4 done; APR-001..003 approved under CEO delegation; bui
 
 ## Lean plan (usage budget limited, CEO instruction via main session)
 Fewer, larger tasks: (1) TASK-002+003, (2) public side TASK-005,006,007,008,009, (3) staff side TASK-010..014, (4) TASK-004 packaging + TASK-015 seed. One batched code review of the whole build, QA + security, one fix round, docs. Optional TASK-016..020 not built.
+
+## Scope reduction (M2, under CEO delegation)
+Deferred: TASK-013 (moderator redact/correct and status changes after approval: reports can be approved or rejected but not moved to in-progress/resolved in the UI), TASK-016..020 (email updates, filters/search, teamwork, admin screens, extras). Lifecycle code exists in the domain core.
 
 ## Next up
 Sprint 1 build: TASK-001, then TASK-002 + TASK-004, TASK-003, then wave 3. Shared tree, integration branch incident-app-work, no push.

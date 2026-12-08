@@ -59,3 +59,10 @@
 - Status: MITIGATED
 - Problem: curl/npm downloads are refused in the sandbox; ADR-009 specifies Leaflet 1.9.4 vendored.
 - Resolution: Leaflet 1.9.3 (BSD-2) copied from the django-leaflet wheel on PyPI into the vendor directory. Same API for our use; replace with 1.9.4 when network allows. Listed in the final report.
+
+### ISS-008 - Scope reduced because of the usage budget (opened 2026-12-08)
+- Status: ACCEPTED (M2 scope reduction under CEO delegation)
+- Problem: the build runs on a limited usage budget and a container restart interrupted work.
+- Options: 1. Defer TASK-013 and SHOULD/COULD tasks 016-020 (chosen). 2. Build everything (not affordable). 3. Stop (rejected).
+- Impact: moderators can approve or reject reports and photos but cannot redact text or move approved reports to in progress/resolved/closed in the UI; no email updates, no filters/search, no admin screens (categories and settings come from seed data). Stories affected: STORY-023, 024 (MUST) and all SHOULD/COULD.
+- Resolution: listed prominently in the final report for the CEO.
