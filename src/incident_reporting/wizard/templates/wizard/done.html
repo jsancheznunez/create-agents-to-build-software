@@ -1,0 +1,13 @@
+{% extends "wizard/base.html" %}
+{% load i18n static %}
+{% block title %}{% translate 'Report received' context 'done.title' %}: {% translate 'Neighborhood Reports' context 'shell.name' %}{% endblock %}
+{% block content %}
+<h1>{% translate 'Your report was received' context 'done.h1' %}</h1>
+<p id="reference-label">{% translate 'Your reference number:' context 'done.label' %}</p>
+<p class="reference-box" id="reference" aria-labelledby="reference-label">{{ reference }}</p>
+<p>{% translate 'Save this number. It is the only way to check your report.' context 'done.save' %}</p>
+<p>{% translate 'Your report will be reviewed before it is published.' context 'done.review' %}</p>
+<p><a class="btn" href="{% url 'pages:lookup' %}">{% translate "Check your report's status" context 'done.lookup' %}</a></p>
+{% include "core/components/official_channel_box.html" %}
+<p class="wizard-links"><a href="{% url 'wizard:start' %}">{% translate 'Report another issue' context 'done.another' %}</a> <a href="{% url 'browse:list' %}">{% translate 'Browse reports' context 'done.browse' %}</a></p>
+{% endblock %}

@@ -13,7 +13,9 @@ STAFF_ROUTES = [r for r in iter_routes() if r.path.startswith("/staff/")]
 PUBLIC_ROUTES = [
     r
     for r in iter_routes()
-    if r.view_name.split(":")[0] in {"pages", "wizard", "browse"} and r.view_name != "wizard:start"
+    if r.view_name.split(":")[0] in {"pages", "wizard", "browse"}
+    # start redirects; the draft thumbnail is a 404 unless the session owns the photo.
+    and r.view_name not in {"wizard:start", "wizard:draft_thumb"}
 ]
 
 

@@ -1,0 +1,59 @@
+{% extends "wizard/base_step.html" %}
+{% load i18n static l10n %}
+{% block title %}{% if error %}{% translate 'Error' context 'err.prefix' %}: {% endif %}{% translate 'Step 4 of 4: Review your report' context 'review.step' %}: {% translate 'Neighborhood Reports' context 'shell.name' %}{% endblock %}
+{% block content %}
+{% translate 'Step 4 of 4: Review your report' context 'review.step' as step_label %}
+{% translate 'None / Not given' context 'review.none' as none_text %}
+{% include "wizard/_progress.html" with label=step_label %}
+<h1>{% translate 'Review your report' context 'review.h1' %}</h1>
+{% if error %}<div class="alert alert--error" role="alert" tabindex="-1" data-focus-on-load><span class="visually-hidden">{% translate 'Error' context 'err.prefix' %}: </span>{{ error }}</div>{% endif %}
+<div class="alert alert--error" role="alert" data-role="send-error" hidden></div>
+
+<dl class="review-list">
+<div>
+{% translate 'Category' context 'review.label.category' as label %}
+<dt>{{ label }}</dt><dd>{{ category.name }} <a href="{% url 'wizard:where' %}">{% blocktranslate context 'review.change' with field=label|lower %}Change {{ field }}{% endblocktranslate %}</a></dd>
+</div>
+<div>
+{% translate 'Location' context 'review.label.location' as label %}
+<dt>{{ label }}</dt><dd>
+{% if has_point %}{% if draft.location_source == 'device' %}{% translate 'Point set from your device location.' context 'where.point.device' %}{% else %}{% translate 'Point set on the map.' context 'where.point.set' %}{% endif %}{% endif %}
+{% if draft.location_text %}<span class="review-text">{% blocktranslate context 'review.described' with text=draft.location_text %}Described as: {{ text }}{% endblocktranslate %}</span>{% endif %}
+<a href="{% url 'wizard:where' %}">{% blocktranslate context 'review.change' with field=label|lower %}Change {{ field }}{% endblocktranslate %}</a></dd>
+</div>
+<div>
+{% translate 'Description' context 'review.label.description' as label %}
+<dt>{{ label }}</dt><dd><span class="review-text">{{ draft.description }}</span> <a href="{% url 'wizard:details' %}">{% blocktranslate context 'review.change' with field=label|lower %}Change {{ field }}{% endblocktranslate %}</a></dd>
+</div>
+<div>
+{% translate 'Noticed on' context 'review.label.noticed' as label %}
+<dt>{{ label }}</dt><dd>{% if noticed_on %}{{ noticed_on|date:"DATE_FORMAT" }}{% else %}{{ none_text }}{% endif %} <a href="{% url 'wizard:details' %}">{% blocktranslate context 'review.change' with field=label|lower %}Change {{ field }}{% endblocktranslate %}</a></dd>
+</div>
+{% if photos_enabled %}<div>
+{% translate 'Photos' context 'review.label.photos' as label %}
+<dt>{{ label }}</dt><dd>
+{% if photos %}<ul class="photo-list">{% for photo in photos %}<li><img class="photo-thumb" src="{% url 'wizard:draft_thumb' token=photo.token %}" width="96" height="96" alt="{% blocktranslate context 'details.photos.alt' with name=photo.original_name %}Preview of {{ name }}{% endblocktranslate %}"> <span>{{ photo.original_name }}</span></li>{% endfor %}</ul>{% else %}{{ none_text }}{% endif %}
+<a href="{% url 'wizard:details' %}">{% blocktranslate context 'review.change' with field=label|lower %}Change {{ field }}{% endblocktranslate %}</a></dd>
+</div>{% endif %}
+{% if email is not None or draft.email %}{% if email %}<div>
+{% translate 'Email' context 'review.label.email' as label %}
+<dt>{{ label }}</dt><dd>{{ email }} <a href="{% url 'wizard:details' %}">{% blocktranslate context 'review.change' with field=label|lower %}Change {{ field }}{% endblocktranslate %}</a></dd>
+</div>{% endif %}{% endif %}
+</dl>
+
+<p>{% translate 'Your report will be reviewed before it is published. Submitting does not send it to Miami-Dade County.' context 'review.note' %}</p>
+<p><a href="{% url 'pages:privacy' %}" target="_blank" rel="noopener">{% translate 'How we use your data' context 'details.privacy' %} {% translate '(opens in a new tab)' context 'common.newtab' %}</a></p>
+
+<form method="post" action="{% url 'wizard:submit' %}" data-submit-guard
+ data-msg-sending="{% translate 'Sending...' context 'review.sending' %}"
+ data-msg-failed="{% translate 'Your report was not sent. Please try again.' context 'review.fail' %}">{% csrf_token %}
+<div class="honeypot" aria-hidden="true"><input type="text" name="website" id="id_website" value="" tabindex="-1" autocomplete="off"></div>
+<div class="wizard-actions">
+<button type="submit" class="btn" data-busy-label="{% translate 'Sending...' context 'review.sending' %}">{% translate 'Submit report' context 'review.submit' %}</button>
+<a href="{% url 'wizard:details' %}">{% translate 'Back' context 'common.back' %}</a>
+</div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'wizard/submit-guard.js' %}" defer></script>
+{% endblock %}

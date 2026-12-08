@@ -77,6 +77,7 @@ def test_sr032_sr033_lookup_is_not_cached_and_sends_no_referrer(client: Client) 
     assert response["Cache-Control"] == "no-store"
 
 
+@pytest.mark.django_db
 def test_sr033_report_pages_are_not_cached(client: Client) -> None:
     assert client.get("/report/check").headers["Cache-Control"] == "no-store"
 

@@ -1,0 +1,11 @@
+{% extends "wizard/base.html" %}
+{% load i18n %}
+{% block title %}{% translate 'Call 911 now' context 'g911.h1' %}: {% translate 'Neighborhood Reports' context 'shell.name' %}{% endblock %}
+{% block content %}
+<h1>{% translate 'Call 911 now' context 'g911.h1' %}</h1>
+{% if answer == "yes" %}<p>{% translate 'Call 911. If you cannot speak safely, you can text 911.' context 'g911.yes' %}</p>
+{% else %}<p>{% translate 'If you are not sure, call 911. They can help you decide.' context 'g911.unsure' %}</p>{% endif %}
+<p><a class="btn btn--danger wizard-call" href="tel:911">{% translate 'Call 911' context 'g911.button' %}</a></p>
+<p>{% translate 'Do not use this site for emergencies. It is not monitored. Stay safe.' context 'g911.note' %}</p>
+<p><a href="{% url 'wizard:check' %}">{% translate 'I answered by mistake - go back' context 'g911.back' %}</a></p>
+{% endblock %}

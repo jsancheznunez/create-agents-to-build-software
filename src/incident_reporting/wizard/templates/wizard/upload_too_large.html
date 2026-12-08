@@ -1,0 +1,8 @@
+{% extends "wizard/base_step.html" %}
+{% load i18n %}
+{% block title %}{{ title }}: {% translate 'Neighborhood Reports' context 'shell.name' %}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p>{{ message }}</p>
+<p><a class="btn" href="{% url 'wizard:details' %}">{% translate 'Back' context 'common.back' %}</a></p>
+{% endblock %}

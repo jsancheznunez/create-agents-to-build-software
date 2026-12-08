@@ -1,0 +1,10 @@
+{% extends "wizard/base.html" %}
+{% load i18n %}
+{% block title %}{% translate 'Discard this report?' context 'cancel.h' %}: {% translate 'Neighborhood Reports' context 'shell.name' %}{% endblock %}
+{% block content %}
+{% translate 'Discard this report?' context 'cancel.h' as question %}
+{% translate 'Everything you entered, including photos, will be deleted.' context 'cancel.text' as consequence %}
+{% translate 'Discard' context 'cancel.discard' as action_label %}
+{% translate 'Keep editing' context 'cancel.keep' as cancel_label %}
+{% include "core/components/confirm_page.html" with question=question consequence=consequence action_label=action_label cancel_url=resume_url cancel_label=cancel_label %}
+{% endblock %}

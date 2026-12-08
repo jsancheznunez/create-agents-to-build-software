@@ -1,0 +1,75 @@
+{% extends "wizard/base_step.html" %}
+{% load i18n static %}
+{% block title %}{% if form.errors %}{% translate 'Error' context 'err.prefix' %}: {% endif %}{% translate 'Step 3 of 4: Details' context 'details.step' %}: {% translate 'Neighborhood Reports' context 'shell.name' %}{% endblock %}
+{% block content %}
+{% translate 'Step 3 of 4: Details' context 'details.step' as step_label %}
+<form method="post" action="{% url 'wizard:details' %}" enctype="multipart/form-data" data-photo-form
+ data-msg-progress="{% blocktranslate context 'details.photos.progress' with n='{n}' m='{m}' p='{p}' %}Uploading photo {{ n }} of {{ m }}: {{ p }}%{% endblocktranslate %}"
+ data-msg-uploading="{% translate 'Uploading...' context 'details.uploading' %}"
+ data-msg-count="{% blocktranslate context 'details.photos.count' with n='{n}' max=photos_max %}{{ n }} of {{ max }} photos added{% endblocktranslate %}"
+ data-msg-failed="{% translate 'Your report was not sent. Please try again.' context 'review.fail' %}">{% csrf_token %}
+{# The first submit button of the form is the default one (Enter in a field): it must be Continue, never a Remove button. #}
+<button type="submit" name="action" value="continue" class="visually-hidden" tabindex="-1" aria-hidden="true"></button>
+{% include "wizard/_progress.html" with label=step_label %}
+<h1>{% translate 'Details' context 'details.h1' %}</h1>
+{% include "core/components/error_summary.html" %}
+{% include "wizard/_nearby.html" %}
+
+<div class="field{% if form.description.errors %} field--error{% endif %}">
+<label for="id_description">{% translate 'Describe the issue' context 'details.desc.label' %} <span class="wizard-required">{% translate '(required)' context 'common.required' %}</span></label>
+<p class="field__hint" id="description-hint">{% translate 'Do not include names, phone numbers or other personal details.' context 'details.desc.hint' %}</p>
+<textarea name="description" id="id_description" rows="6" maxlength="2000" data-counter="description-counter" aria-describedby="description-hint description-counter{% if form.description.errors %} description-error{% endif %}">{{ form.description.value|default_if_none:'' }}</textarea>
+<p id="description-counter" class="field__hint" data-template="{% blocktranslate context 'details.counter' with n='{n}' max='{max}' %}{{ n }} of {{ max }} characters{% endblocktranslate %}">{% blocktranslate context 'details.counter' with n=form.description.value|default_if_none:''|length max=2000 %}{{ n }} of {{ max }} characters{% endblocktranslate %}</p>
+{% for error in form.description.errors %}<p class="field__error" id="description-error">{{ error }}</p>{% endfor %}
+</div>
+
+<div class="field{% if form.noticed_on.errors %} field--error{% endif %}">
+<label for="id_noticed_on">{% translate 'When did you notice it? (optional)' context 'details.date.label' %}</label>
+<input type="date" name="noticed_on" id="id_noticed_on" max="{{ today }}" value="{{ form.noticed_on.value|default_if_none:'' }}"{% if form.noticed_on.errors %} aria-describedby="noticed-error"{% endif %}>
+{% for error in form.noticed_on.errors %}<p class="field__error" id="noticed-error">{{ error }}</p>{% endfor %}
+</div>
+
+{% if photos_enabled %}
+<fieldset class="wizard-fieldset wizard-fieldset--photos photo-input" id="id_photos" tabindex="-1">
+<legend>{% translate 'Photos (optional)' context 'details.photos.h' %}</legend>
+<p class="field__hint">{% translate "Up to 3 photos, JPEG, PNG or WebP, up to 10 MB each. Avoid photos of people's faces or licence plates. Location data in photos is removed." context 'details.photos.hint' %}</p>
+{% for error in form.photos.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+{% if photos %}<ul class="photo-list">
+{% for photo in photos %}<li>
+<img class="photo-thumb" src="{% url 'wizard:draft_thumb' token=photo.token %}" width="96" height="96" alt="{% blocktranslate context 'details.photos.alt' with name=photo.name %}Preview of {{ name }}{% endblocktranslate %}">
+<span>{{ photo.name }}</span>
+<button type="submit" name="remove_photo" value="{{ photo.token }}" class="link-button" formnovalidate>{% blocktranslate context 'details.photos.remove' with n=forloop.counter name=photo.name %}Remove photo {{ n }}: {{ name }}{% endblocktranslate %}</button>
+</li>{% endfor %}
+</ul>{% endif %}
+{% if free_slots %}<div data-photo-inputs>
+{% for slot in free_slots %}<div class="photo-input__slot"><label for="id_photos_{{ forloop.counter }}">{% translate 'Add a photo' context 'details.photos.add' %}</label>
+<input type="file" name="photos" id="id_photos_{{ forloop.counter }}" accept="image/jpeg,image/png,image/webp"></div>
+{% endfor %}</div>
+<p class="field__hint">{% translate 'Uploading photos can take a minute on a slow connection.' context 'details.photos.slow' %}</p>
+{% else %}<p class="field__hint">{% translate 'You can add up to 3 photos.' context 'details.photos.max' %}</p>{% endif %}
+<div class="upload-progress" data-upload-progress hidden>
+<label for="upload-progress-bar" data-role="progress-text"></label>
+<progress id="upload-progress-bar" max="100" value="0"></progress>
+</div>
+</fieldset>
+{% endif %}
+
+{% if form.email %}<div class="field{% if form.email.errors %} field--error{% endif %}">
+<label for="id_email">{% translate 'Email (optional, only for updates on this report)' context 'details.email.label' %}</label>
+<p class="field__hint" id="email-hint">{% translate 'We use it only to tell you when this report changes.' context 'details.email.hint' %}</p>
+<input type="email" name="email" id="id_email" maxlength="254" autocomplete="email" value="{{ form.email.value|default_if_none:'' }}" aria-describedby="email-hint">
+{% for error in form.email.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+</div>{% endif %}
+
+<p><a href="{% url 'pages:privacy' %}" target="_blank" rel="noopener">{% translate 'How we use your data' context 'details.privacy' %} {% translate '(opens in a new tab)' context 'common.newtab' %}</a></p>
+
+<div class="wizard-actions">
+<button type="submit" name="action" value="continue" class="btn" data-busy-label="{% translate 'Please wait...' context 'common.wait' %}">{% translate 'Continue' context 'common.continue' %}</button>
+<button type="submit" name="action" value="back" class="link-button" formnovalidate>{% translate 'Back' context 'common.back' %}</button>
+<a href="{% url 'wizard:cancel' %}">{% translate 'Cancel' context 'check.cancel' %}</a>
+</div>
+{% include "wizard/_language.html" %}
+</form>
+{% endblock %}
+{% block scripts %}
+{% endblock %}

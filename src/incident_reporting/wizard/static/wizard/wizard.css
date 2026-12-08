@@ -1,0 +1,107 @@
+/* Report flow styles (WP-006, WP-007). Uses the tokens from core/css/app.css. */
+
+/* The hidden attribute must win over component display rules (.link-button is inline-flex). */
+[hidden] { display: none !important; }
+
+.wizard-step { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 600; }
+main form { max-width: 640px; }
+.wizard-required, .wizard-optional { font-weight: 400; color: var(--color-text-muted); font-size: var(--text-sm); }
+
+/* Step 1: three equal answers, stacked on purpose (no left-to-right preference) */
+.wizard-answers { display: grid; gap: var(--space-3); margin: var(--space-4) 0; }
+.wizard-answers .btn { width: 100%; min-height: 56px; }
+.wizard-call { display: flex; align-items: center; justify-content: center; min-height: 56px; text-decoration: none; color: var(--color-on-primary); }
+.wizard-call:visited { color: var(--color-on-primary); }
+
+.wizard-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin: var(--space-5) 0 var(--space-3); }
+.wizard-language { display: flex; gap: var(--space-2); margin-top: var(--space-4); }
+.wizard-fieldset { margin: 0 0 var(--space-5); padding: 0; border: 0; }
+.wizard-fieldset > legend { font-size: var(--text-lg); font-weight: 700; padding: 0; margin-bottom: var(--space-2); }
+
+/* Step 2: categories. The hint of the checked choice shows without JavaScript. */
+.category { margin-bottom: var(--space-2); }
+.category input[type="radio"] { position: absolute; width: 24px; height: 24px; margin: 10px 0 0 10px; }
+.category > label {
+  display: block;
+  min-height: var(--target-min);
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-3) var(--space-2) 44px;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.category input:checked + label { border-width: 2px; border-color: var(--color-primary); background: var(--color-info-bg); }
+.category input:focus-visible + label { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.category__desc { display: block; color: var(--color-text-muted); font-size: var(--text-sm); }
+.category__hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.category input:checked ~ .category__hint {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  margin-top: var(--space-2);
+}
+
+/* Step 2: location */
+.location-picker__buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-3); }
+.location-picker__frame { position: relative; }
+.location-picker__frame::after {
+  content: "+";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 500;
+  transform: translate(-50%, -50%);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-danger);
+  text-shadow: 0 0 3px #fff;
+  pointer-events: none;
+}
+.location-picker .map { height: 60vh; min-height: 320px; max-height: 400px; }
+.leaflet-control-zoom a { width: 44px !important; height: 44px !important; line-height: 44px !important; }
+.location-text > summary { min-height: var(--target-min); display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+
+/* Step 3: details and photos */
+.photo-list { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: grid; gap: var(--space-3); }
+.photo-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.photo-thumb { width: 96px; height: 96px; object-fit: cover; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-sm); }
+.photo-input input[type="file"] { display: block; margin: var(--space-2) 0; min-height: var(--target-min); max-width: 100%; }
+.upload-progress progress { width: 100%; max-width: 40rem; }
+.wizard-fieldset--photos { border-top: 1px solid var(--color-border-subtle); padding-top: var(--space-4); }
+.honeypot { display: none; }
+.field input[type="date"] { max-width: 14rem; }
+
+/* Step 4 and confirmation */
+.review-list { display: grid; grid-template-columns: 1fr; gap: var(--space-3); margin: var(--space-4) 0; }
+.review-list dt { font-weight: 700; }
+.review-list dd { margin: 0; overflow-wrap: anywhere; }
+.review-list .photo-list { margin: 0; }
+.review-text { white-space: pre-wrap; }
+.reference-box {
+  display: inline-block;
+  padding: var(--space-3) var(--space-5);
+  border: 2px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-family: var(--font-family-mono);
+  font-size: var(--text-2xl);
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+.wizard-links { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4); }
+
+@media (min-width: 48em) {
+  .review-list { grid-template-columns: 12rem 1fr; }
+  .location-picker .map { height: 400px; }
+}

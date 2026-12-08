@@ -1,0 +1,5 @@
+{% extends "wizard/base.html" %}
+{% load i18n %}
+{# A step of the report flow: no site menu and no header language switch. The language buttons sit
+   inside the step form, so the entered fields are saved first (ADR-006, STORY-017 AC3). #}
+{% block header %}<header class="site-header"><a class="wordmark" href="{% url 'pages:home' %}">{% translate 'Neighborhood Reports' context 'shell.name' %}</a></header>{% endblock %}

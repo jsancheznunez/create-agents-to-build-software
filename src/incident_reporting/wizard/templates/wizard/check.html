@@ -1,0 +1,30 @@
+{% extends "wizard/base_step.html" %}
+{% load i18n %}
+{% block title %}{% if unanswered %}{% translate 'Error' context 'err.prefix' %}: {% endif %}{% translate 'Step 1 of 4: Is this an emergency?' context 'check.step' %}: {% translate 'Neighborhood Reports' context 'shell.name' %}{% endblock %}
+{% block content %}
+{% translate 'Step 1 of 4: Is this an emergency?' context 'check.step' as step_label %}
+{% for message in messages %}{% include "core/components/alert.html" with kind="info" text=message %}{% endfor %}
+{% if limited %}
+<h1>{{ step_label }}</h1>
+{% translate 'Too many reports from your connection. Please try again later.' context 'review.limit' as limit_text %}
+{% include "core/components/alert.html" with kind="error" text=limit_text %}
+<p><a href="{% url 'pages:home' %}">{% translate 'Go to the home page' context 'err.home' %}</a></p>
+{% else %}
+<form method="post" action="{% url 'wizard:check' %}">{% csrf_token %}
+{% include "wizard/_progress.html" with label=step_label %}
+{% if unanswered %}<div class="error-summary" role="alert" tabindex="-1" data-focus-on-load>
+<h2>{% translate 'There is a problem' context 'err.summary' %}</h2>
+<p>{% translate 'Please answer this question first.' context 'check.redirect' %}</p>
+</div>{% endif %}
+<h1>{% translate 'Is anyone in danger, or is this happening right now?' context 'check.h1' %}</h1>
+<p>{% translate 'Examples: a fire, a crime in progress, an injury, downed power lines, a gas smell, or water entering a home.' context 'check.examples' %}</p>
+<div class="wizard-answers">
+<button type="submit" name="answer" value="yes" class="btn btn--secondary">{% translate 'Yes' context 'check.yes' %}</button>
+<button type="submit" name="answer" value="unsure" class="btn btn--secondary">{% translate 'Not sure' context 'check.unsure' %}</button>
+<button type="submit" name="answer" value="no" class="btn btn--secondary">{% translate 'No, it is not an emergency' context 'check.no' %}</button>
+</div>
+<p><a href="{% url 'wizard:cancel' %}">{% translate 'Cancel' context 'check.cancel' %}</a></p>
+{% include "wizard/_language.html" %}
+</form>
+{% endif %}
+{% endblock %}

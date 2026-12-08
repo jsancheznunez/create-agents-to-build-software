@@ -1,0 +1,77 @@
+{% extends "wizard/base_step.html" %}
+{% load i18n static l10n %}
+{% block title %}{% if form.errors %}{% translate 'Error' context 'err.prefix' %}: {% endif %}{% translate 'Step 2 of 4: What and where' context 'where.step' %}: {% translate 'Neighborhood Reports' context 'shell.name' %}{% endblock %}
+{% block wizard_head %}<link rel="stylesheet" href="{% static 'core/vendor/leaflet-1.9.4/leaflet.css' %}">{% endblock %}
+{% block content %}
+{% translate 'Step 2 of 4: What and where' context 'where.step' as step_label %}
+<form method="post" action="{% url 'wizard:where' %}">{% csrf_token %}
+{% include "wizard/_progress.html" with label=step_label %}
+<h1>{% translate 'What and where' context 'where.h1' %}</h1>
+{% include "core/components/error_summary.html" %}
+
+{% with selected=form.category.value %}
+<fieldset class="wizard-fieldset{% if form.category.errors %} field--error{% endif %}" id="id_category" tabindex="-1">
+<legend>{% translate 'What is the issue?' context 'where.cat.legend' %} <span class="wizard-required">{% translate '(required)' context 'common.required' %}</span></legend>
+{% for item in categories %}<div class="category">
+<input type="radio" id="cat-{{ item.code }}" name="category" value="{{ item.code }}"{% if selected == item.code %} checked{% endif %} aria-describedby="cat-{{ item.code }}-desc{% if item.emergency_hint %} cat-{{ item.code }}-hint{% endif %}">
+<label for="cat-{{ item.code }}"><strong>{{ item.name }}</strong> <span class="category__desc" id="cat-{{ item.code }}-desc">{{ item.description }}</span></label>
+{% if item.emergency_hint %}<div class="hint-block category__hint" id="cat-{{ item.code }}-hint"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M8 1 15 14H1z" fill="none" stroke="currentColor" stroke-width="2"/></svg> <p>{{ item.emergency_hint }}</p></div>{% endif %}
+</div>
+{% endfor %}
+{% for error in form.category.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+</fieldset>
+{% endwith %}
+
+<fieldset class="wizard-fieldset{% if form.location.errors %} field--error{% endif %}" id="id_location" tabindex="-1">
+<legend>{% translate 'Where is it?' context 'where.loc.legend' %} <span class="wizard-required">{% translate '(required)' context 'common.required' %}</span></legend>
+<p><a href="#location-text">{% translate 'Skip the map and describe the location in words' context 'where.skipmap' %}</a></p>
+{% for error in form.location.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+<input type="hidden" name="lat" value="{{ form.lat.value|default_if_none:'' }}">
+<input type="hidden" name="lng" value="{{ form.lng.value|default_if_none:'' }}">
+<input type="hidden" name="location_source" value="{{ form.location_source.value|default_if_none:'' }}">
+{% translate 'No point set yet.' context 'where.point.none' as msg_none %}
+{% translate 'Point set on the map.' context 'where.point.set' as msg_set %}
+{% translate 'Point set from your device location.' context 'where.point.device' as msg_device %}
+<div class="location-picker" data-location-picker hidden
+ data-msg-none="{{ msg_none }}" data-msg-set="{{ msg_set }}" data-msg-device="{{ msg_device }}"
+ data-msg-busy="{% translate 'Finding your location...' context 'where.geo.busy' %}"
+ data-msg-geo-error="{% translate 'We could not get your location. Place the point on the map or describe the location instead.' context 'where.geo.error' %}"
+ data-msg-map-fail="{% translate 'The map could not load. Describe the location in words instead.' context 'where.map.fail' %}">
+<div class="location-picker__buttons">
+<button type="button" class="btn btn--secondary" data-action="locate">{% translate 'Use my location' context 'where.usemy' %}</button>
+<button type="button" class="btn btn--secondary" data-action="place">{% translate 'Place point here' context 'where.place' %}</button>
+</div>
+<div class="location-picker__frame">
+<div class="map" id="location-map" role="region" tabindex="0" aria-label="{% translate 'Map. Use the arrow keys to move the map and plus and minus to zoom. Then choose Place point here.' context 'where.map.label' %}"
+ data-tile-url="{{ map_config.tile_url }}" data-attribution="{{ map_config.attribution }}"
+ data-center="[{{ map_config.center.0|unlocalize }}, {{ map_config.center.1|unlocalize }}]" data-zoom="{{ map_config.zoom|unlocalize }}"></div>
+</div>
+<p id="point-status" role="status">{% if form.lat.value and form.lng.value %}{% if form.location_source.value == 'device' %}{{ msg_device }}{% else %}{{ msg_set }}{% endif %}{% else %}{{ msg_none }}{% endif %}</p>
+<button type="button" class="link-button" data-action="remove"{% if not form.lat.value %} hidden{% endif %}>{% translate 'Remove point' context 'where.point.remove' %}</button>
+</div>
+<p class="field__error" data-role="map-message" hidden></p>
+
+<details id="location-text" class="location-text" open>
+<summary>{% translate 'Describe the location in words instead' context 'where.text.summary' %}</summary>
+<div class="field{% if form.location_text.errors %} field--error{% endif %}">
+<label for="id_location_text">{% translate 'Where is it? (street, cross street, landmark)' context 'where.text.label' %}</label>
+<textarea name="location_text" id="id_location_text" rows="2" maxlength="300" data-counter="location-text-counter" aria-describedby="location-text-counter{% if form.location_text.errors %} location-text-error{% endif %}">{{ form.location_text.value|default_if_none:'' }}</textarea>
+<p id="location-text-counter" class="field__hint" data-template="{% blocktranslate context 'details.counter' with n='{n}' max='{max}' %}{{ n }} of {{ max }} characters{% endblocktranslate %}">{% blocktranslate context 'details.counter' with n=form.location_text.value|default_if_none:''|length max=300 %}{{ n }} of {{ max }} characters{% endblocktranslate %}</p>
+{% for error in form.location_text.errors %}<p class="field__error" id="location-text-error">{{ error }}</p>{% endfor %}
+</div>
+</details>
+</fieldset>
+
+<div class="wizard-actions">
+<button type="submit" name="action" value="continue" class="btn">{% translate 'Continue' context 'common.continue' %}</button>
+<button type="submit" name="action" value="back" class="link-button" formnovalidate>{% translate 'Back' context 'common.back' %}</button>
+<a href="{% url 'wizard:cancel' %}">{% translate 'Cancel' context 'check.cancel' %}</a>
+</div>
+{% include "wizard/_language.html" %}
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'core/vendor/leaflet-1.9.4/leaflet.js' %}"></script>
+<script src="{% static 'core/js/map-base.js' %}"></script>
+<script src="{% static 'core/js/location-picker.js' %}"></script>
+{% endblock %}
