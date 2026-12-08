@@ -1,0 +1,79 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: incident-reporting\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Public status, closure and rejection labels (contract 8.2).
+# Draft by the design team: needs native review (UQ-03, REQ-141).
+
+msgctxt "status.submitted"
+msgid "Awaiting review"
+msgstr "En espera de revisión"
+
+msgctxt "status.approved"
+msgid "Open"
+msgstr "Abierto"
+
+msgctxt "status.rejected"
+msgid "Not published"
+msgstr "No publicado"
+
+msgctxt "status.in_progress"
+msgid "Being followed up"
+msgstr "En seguimiento"
+
+msgctxt "status.resolved"
+msgid "Resolved"
+msgstr "Resuelto"
+
+msgctxt "status.closed"
+msgid "Closed"
+msgstr "Cerrado"
+
+msgctxt "closure.duplicate"
+msgid "Closed: duplicate"
+msgstr "Cerrado: duplicado"
+
+msgctxt "closure.use_official_channel"
+msgid "Closed: please use the official County channel (311)"
+msgstr "Cerrado: use el canal oficial del Condado (311)"
+
+msgctxt "closure.not_verified"
+msgid "Closed: could not be verified"
+msgstr "Cerrado: no se pudo verificar"
+
+msgctxt "closure.no_longer_relevant"
+msgid "Closed: no longer relevant"
+msgstr "Cerrado: ya no es relevante"
+
+msgctxt "reject.spam"
+msgid "Spam or advertising"
+msgstr "Spam o publicidad"
+
+msgctxt "reject.emergency"
+msgid "Emergency (call 911)"
+msgstr "Emergencia (llame al 911)"
+
+msgctxt "reject.out_of_area"
+msgid "Outside the service area"
+msgstr "Fuera del área de servicio"
+
+msgctxt "reject.offensive"
+msgid "Offensive or abusive"
+msgstr "Ofensivo o abusivo"
+
+msgctxt "reject.private_matter"
+msgid "Personal or private matter, not a public-space issue"
+msgstr "Asunto personal o privado, no es un problema en un espacio público"
+
+msgctxt "reject.duplicate"
+msgid "Duplicate of another report"
+msgstr "Duplicado de otro reporte"
+
+msgctxt "reject.unremovable_personal_data"
+msgid "Cannot be published because it contains personal details that cannot be removed"
+msgstr "No se puede publicar porque contiene datos personales que no se pueden quitar"
