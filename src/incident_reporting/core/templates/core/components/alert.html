@@ -1,0 +1,2 @@
+{# Alert. Params: kind (error|success|warning|info), text. Success and info are status regions. #}
+<div class="alert alert--{{ kind }}"{% if kind == 'success' or kind == 'info' %} role="status"{% endif %}>{% if kind == 'error' %}<span class="visually-hidden">Error: </span>{% endif %}{{ text }}</div>

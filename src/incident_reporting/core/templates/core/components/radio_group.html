@@ -1,0 +1,6 @@
+{# RadioGroup. Params: field (bound field with a RadioSelect), legend #}
+<fieldset class="radio-group{% if field.errors %} field--error{% endif %}">
+<legend>{{ legend }}</legend>
+{% for radio in field %}<div class="radio-group__row">{{ radio.tag }} <label for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label></div>
+{% endfor %}{% for error in field.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+</fieldset>

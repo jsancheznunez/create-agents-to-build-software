@@ -1,0 +1,6 @@
+{% load i18n %}{# Pagination. Params: page (a Django Page), base_query (for example "status=open&") #}
+<nav aria-label="{% translate 'Pages' context 'pager.label' %}" class="pagination">
+{% if page.has_previous %}<a href="?{{ base_query }}page={{ page.previous_page_number }}">{% translate 'Previous' context 'pager.prev' %}</a>{% endif %}
+<span>{% blocktranslate with n=page.number total=page.paginator.num_pages context 'pager.of' %}Page {{ n }} of {{ total }}{% endblocktranslate %}</span>
+{% if page.has_next %}<a href="?{{ base_query }}page={{ page.next_page_number }}">{% translate 'Next' context 'pager.next' %}</a>{% endif %}
+</nav>

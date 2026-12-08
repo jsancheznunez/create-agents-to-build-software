@@ -1,0 +1,22 @@
+{% load i18n static %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% translate 'Neighborhood Reports' context 'shell.name' %}{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'core/css/app.css' %}">
+{% block head %}{% endblock %}
+</head>
+<body>
+{% include "core/components/emergency_banner.html" %}
+{% include "core/components/skip_link.html" %}
+{% block header %}{% include "core/components/site_header.html" %}{% endblock %}
+{% include "core/components/independence_notice.html" %}
+<main id="main" tabindex="-1">
+{% block content %}{% endblock %}
+</main>
+{% include "core/components/site_footer.html" %}
+<script src="{% static 'core/js/enhance.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

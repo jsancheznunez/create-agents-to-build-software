@@ -1,0 +1,11 @@
+{% load i18n %}<header class="site-header">
+<a class="wordmark" href="/">{% translate 'Neighborhood Reports' context 'shell.name' %}</a>
+<nav aria-label="{% translate 'Main' context 'nav.main' %}">
+<ul class="nav-list">
+<li><a href="/report">{% translate 'Report an issue' context 'nav.report' %}</a></li>
+<li><a href="/lookup">{% translate 'Look up a report' context 'nav.lookup' %}</a></li>
+<li><a href="/reports">{% translate 'Browse reports' context 'nav.browse' %}</a></li>
+</ul>
+</nav>
+{% include "core/components/language_switch.html" %}
+</header>

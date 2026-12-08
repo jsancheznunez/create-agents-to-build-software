@@ -1,0 +1,8 @@
+"""English formats: "Dec 6, 2026, 3:45 PM" and "1,000"."""
+
+DATE_FORMAT = "M j, Y"
+TIME_FORMAT = "g:i A"
+DATETIME_FORMAT = "M j, Y, g:i A"
+DECIMAL_SEPARATOR = "."
+THOUSAND_SEPARATOR = ","
+USE_THOUSAND_SEPARATOR = True

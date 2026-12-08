@@ -1,0 +1,8 @@
+<header class="site-header site-header--staff">
+<a class="wordmark" href="/staff/">Neighborhood Reports (staff)</a>
+{% if staff_nav %}<nav aria-label="Staff">
+<ul class="nav-list">
+{% for item in staff_nav %}<li><a href="{{ item.url }}">{{ item.label }}</a></li>
+{% endfor %}</ul>
+</nav>{% endif %}
+</header>

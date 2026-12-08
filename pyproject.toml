@@ -1,0 +1,78 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "incident-reporting"
+version = "0.1.0"
+description = "Independent community incident reporting prototype (Django, server-rendered)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "Django~=5.2.14",
+    "Pillow>=13.0",
+    "argon2-cffi>=25.1",
+    "gunicorn>=23.0.0",
+    "whitenoise>=6.12,<7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9",
+    "pytest-django>=4.11",
+    "ruff>=0.17",
+    "mypy>=2",
+    "django-stubs>=6",
+    "pip-audit>=2.10",
+]
+# Browser tests belong to QA (step 6). Not installed in the build sandbox.
+e2e = [
+    "pytest-playwright",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+incident_reporting = ["**/templates/**", "**/static/**", "**/locale/**"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["staticfiles", ".claude", "scripts", "docs", "project"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "C4", "PT", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108", "S311", "S603", "RUF012"]
+"tests/integration/test_routes_contract.py" = ["E501"]  # the route table reads best one row per line
+"tests/unit/core/test_converters.py" = ["E501"]
+"**/models.py" = ["RUF012"]  # Django model attributes are class-level lists by design
+"**/migrations/*.py" = ["RUF012"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["incident_reporting", "tests"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+plugins = ["mypy_django_plugin.main"]
+files = ["src"]
+explicit_package_bases = true
+namespace_packages = true
+
+[[tool.mypy.overrides]]
+module = "incident_reporting.*.migrations.*"
+ignore_errors = true
+
+[tool.django-stubs]
+django_settings_module = "incident_reporting.config.settings_test"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "incident_reporting.config.settings_test"
+pythonpath = ["src", "."]
+testpaths = ["tests/unit", "tests/integration"]
+addopts = "-ra --strict-markers"

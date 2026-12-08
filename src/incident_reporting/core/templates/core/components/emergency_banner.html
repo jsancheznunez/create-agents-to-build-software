@@ -1,0 +1,7 @@
+{% load i18n %}<div role="region" aria-label="{% translate 'Emergency information' context 'shell.emergency.label' %}" class="emergency-banner">
+<div class="emergency-banner__text">
+<p class="emergency-banner__line1"><strong>{% translate 'Emergency, or a crime or fire in progress? Call 911.' context 'shell.emergency.line1' %}</strong></p>
+<p>{% translate 'If you cannot speak safely, you can text 911. This app is not monitored for emergencies.' context 'shell.emergency.line2' %}</p>
+</div>
+<a class="emergency-banner__call" href="tel:911">{% translate 'Call 911' context 'shell.emergency.button' %}</a>
+</div>

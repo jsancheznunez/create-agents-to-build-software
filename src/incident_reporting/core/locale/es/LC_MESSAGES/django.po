@@ -1,0 +1,142 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: incident-reporting\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Draft by the design team (ui-spec 6.1, 6.11). Safety strings need native-speaker review (UQ-03).
+
+msgctxt "shell.emergency.label"
+msgid "Emergency information"
+msgstr "Información de emergencia"
+
+msgctxt "shell.emergency.line1"
+msgid "Emergency, or a crime or fire in progress? Call 911."
+msgstr "¿Emergencia, o un delito o incendio en curso? Llame al 911."
+
+msgctxt "shell.emergency.line2"
+msgid "If you cannot speak safely, you can text 911. This app is not monitored for emergencies."
+msgstr "Si no puede hablar con seguridad, puede enviar un mensaje de texto al 911. Esta aplicación no se monitorea para emergencias."
+
+msgctxt "shell.emergency.button"
+msgid "Call 911"
+msgstr "Llamar al 911"
+
+msgctxt "shell.independence"
+msgid "Independent community tool - not an official Miami-Dade County service."
+msgstr "Herramienta comunitaria independiente: no es un servicio oficial del Condado de Miami-Dade."
+
+msgctxt "shell.skip"
+msgid "Skip to main content"
+msgstr "Saltar al contenido principal"
+
+msgctxt "shell.name"
+msgid "Neighborhood Reports"
+msgstr "Reportes del Vecindario"
+
+msgctxt "nav.main"
+msgid "Main"
+msgstr "Principal"
+
+msgctxt "nav.report"
+msgid "Report an issue"
+msgstr "Reportar un problema"
+
+msgctxt "nav.lookup"
+msgid "Look up a report"
+msgstr "Consultar un reporte"
+
+msgctxt "nav.browse"
+msgid "Browse reports"
+msgstr "Ver reportes"
+
+msgctxt "nav.about"
+msgid "About"
+msgstr "Acerca de"
+
+msgctxt "nav.privacy"
+msgid "Privacy"
+msgstr "Privacidad"
+
+msgctxt "lang.label"
+msgid "Language"
+msgstr "Idioma"
+
+msgctxt "official.h"
+msgid "Who receives your report?"
+msgstr "¿Quién recibe su reporte?"
+
+msgctxt "official.text"
+msgid "This is an independent community tool. It is not an official Miami-Dade County service and does not send your report to the County. To request County service, call 311 (or 305-468-5900) or visit miamidade.gov/311. Some cities, such as Miami Beach, have their own channels."
+msgstr "Esta es una herramienta comunitaria independiente. No es un servicio oficial del Condado de Miami-Dade y no envía su reporte al Condado. Para solicitar un servicio del Condado, llame al 311 (o al 305-468-5900) o visite miamidade.gov/311. Algunas ciudades, como Miami Beach, tienen sus propios canales."
+
+msgctxt "footer.demo"
+msgid "Prototype with fictional demo data"
+msgstr "Prototipo con datos de demostración ficticios"
+
+msgctxt "err.home"
+msgid "Go to the home page"
+msgstr "Ir a la página de inicio"
+
+msgctxt "err.summary"
+msgid "There is a problem"
+msgstr "Hay un problema"
+
+msgctxt "err.400.title"
+msgid "Bad request"
+msgstr "Solicitud incorrecta"
+
+msgctxt "err.400"
+msgid "The request could not be understood."
+msgstr "No se pudo entender la solicitud."
+
+msgctxt "err.403.title"
+msgid "No access"
+msgstr "Sin acceso"
+
+msgctxt "err.403"
+msgid "You do not have access to this page."
+msgstr "No tiene acceso a esta página."
+
+msgctxt "err.csrf.title"
+msgid "Please try again"
+msgstr "Inténtelo de nuevo"
+
+msgctxt "err.csrf"
+msgid "The form could not be verified. Go back and try again."
+msgstr "No se pudo verificar el formulario. Vuelva atrás e inténtelo de nuevo."
+
+msgctxt "err.404.title"
+msgid "Not found"
+msgstr "No encontrado"
+
+msgctxt "err.404"
+msgid "Page not found."
+msgstr "Página no encontrada."
+
+msgctxt "err.500.title"
+msgid "Error"
+msgstr "Error"
+
+msgctxt "err.500"
+msgid "Something went wrong on our side. Please try again."
+msgstr "Algo salió mal de nuestra parte. Inténtelo de nuevo."
+
+msgctxt "pager.label"
+msgid "Pages"
+msgstr "Páginas"
+
+msgctxt "pager.prev"
+msgid "Previous"
+msgstr "Anterior"
+
+msgctxt "pager.next"
+msgid "Next"
+msgstr "Siguiente"
+
+msgctxt "pager.of"
+msgid "Page %(n)s of %(total)s"
+msgstr "Página %(n)s de %(total)s"

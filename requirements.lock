@@ -1,0 +1,15 @@
+# Runtime dependencies only, pinned from `pip freeze` of the build virtualenv (ISS-006).
+# Install: pip install -r requirements.lock
+# No hashes: uv.lock (ADR-015, SR-150) could not be produced because uv cannot run in this sandbox.
+# Built and tested on Python 3.13. The target is Python 3.12 (requires-python >=3.12).
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.2.0
+asgiref==3.13.0
+cffi==2.1.1
+Django==5.2.20
+gunicorn==27.0.1
+packaging==26.4
+pillow==13.0.0
+pycparser==3.12
+sqlparse==0.6.1
+whitenoise==6.12.0

@@ -1,0 +1,7 @@
+{# Form field. Params: field (a bound Django field), hint, optional_label #}
+<div class="field{% if field.errors %} field--error{% endif %}">
+<label for="{{ field.id_for_label }}">{{ field.label }}{% if optional_label %} {{ optional_label }}{% endif %}</label>
+{% if hint %}<p class="field__hint" id="{{ field.id_for_label }}-hint">{{ hint }}</p>{% endif %}
+{{ field }}
+{% for error in field.errors %}<p class="field__error" id="{{ field.id_for_label }}-error">{{ error }}</p>{% endfor %}
+</div>

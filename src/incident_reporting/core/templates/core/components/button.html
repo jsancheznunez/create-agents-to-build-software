@@ -1,0 +1,2 @@
+{# Button. Params: label, variant (primary|secondary|danger), type (default submit), busy_label #}
+<button type="{{ type|default:'submit' }}" class="btn btn--{{ variant|default:'primary' }}"{% if busy_label %} data-busy-label="{{ busy_label }}"{% endif %}>{{ label }}</button>

@@ -1,0 +1,4 @@
+{# ConfirmPage. Params: question, consequence, action_label, cancel_url, cancel_label. #}
+<h1>{{ question }}</h1>
+<p>{{ consequence }}</p>
+<form method="post">{% csrf_token %}<button type="submit" class="btn btn--danger">{{ action_label }}</button> <a href="{{ cancel_url }}">{{ cancel_label }}</a></form>

@@ -1,0 +1,10 @@
+{% load i18n %}<footer class="site-footer">
+<ul class="nav-list">
+<li><a href="/about">{% translate 'About' context 'nav.about' %}</a></li>
+<li><a href="/privacy">{% translate 'Privacy' context 'nav.privacy' %}</a></li>
+<li><a href="/lookup">{% translate 'Look up a report' context 'nav.lookup' %}</a></li>
+</ul>
+<p>{% translate 'Emergency, or a crime or fire in progress? Call 911.' context 'shell.emergency.line1' %}</p>
+<p>{% translate 'Independent community tool - not an official Miami-Dade County service.' context 'shell.independence' %}</p>
+{% if demo_mode %}<p class="demo-label">{% translate 'Prototype with fictional demo data' context 'footer.demo' %}</p>{% endif %}
+</footer>

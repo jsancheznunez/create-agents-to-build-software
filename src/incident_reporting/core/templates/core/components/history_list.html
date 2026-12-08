@@ -1,0 +1,3 @@
+{# HistoryList. Params: entries (objects with when, actor, text), oldest first. No edit controls. #}
+<ol class="history-list">{% for entry in entries %}<li><time datetime="{{ entry.when|date:'c' }}">{{ entry.when|date:'DATETIME_FORMAT' }} ET</time> - {{ entry.actor }}: {{ entry.text }}</li>
+{% endfor %}</ol>

@@ -1,0 +1,29 @@
+# STUB from WP-001 part A. WP-004 (devops-engineer) owns this file from here on and adds the
+# hardening, healthchecks, Mailpit profile and LAN override described in ADR-004.
+# A fresh clone needs no .env: `docker compose up --build`.
+name: incident-reporting
+
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - appdata:/data
+
+  worker:
+    build: .
+    command: ["python", "-m", "incident_reporting", "run_worker"]
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - appdata:/data
+    depends_on:
+      - web
+
+volumes:
+  appdata:
