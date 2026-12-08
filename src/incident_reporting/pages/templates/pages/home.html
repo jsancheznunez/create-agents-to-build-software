@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% translate 'Report a non-emergency problem in Miami-Dade County' context 'home.h1' %} - {% translate 'Neighborhood Reports' context 'shell.name' %}{% endblock %}
+{% block content %}
+<h1>{% translate 'Report a non-emergency problem in Miami-Dade County' context 'home.h1' %}</h1>
+<p>{% translate 'Potholes, broken streetlights, illegal dumping, flooding and similar issues in public places. No account needed.' context 'home.intro' %}</p>
+<p class="actions">
+<a class="btn btn--primary" href="{% url 'wizard:start' %}">{% translate 'Report an issue' context 'nav.report' %}</a>
+<a class="btn btn--secondary" href="{% url 'pages:lookup' %}">{% translate 'Look up a report' context 'nav.lookup' %}</a>
+<a class="btn btn--secondary" href="{% url 'browse:list' %}">{% translate 'Browse reports' context 'nav.browse' %}</a>
+</p>
+<section aria-labelledby="before-h">
+<h2 id="before-h">{% translate 'Before you start' context 'home.before.h' %}</h2>
+<ul>
+<li>{% translate 'A moderator reviews each report before it is published.' context 'home.before.1' %}</li>
+<li>{% translate 'Your location is shown to the public only to about 100 m.' context 'home.before.2' %}</li>
+<li>{% translate 'Do not include names or phone numbers.' context 'home.before.3' %}</li>
+</ul>
+</section>
+<section class="official-channel-box" aria-labelledby="official-h">
+<h2 id="official-h">{% translate 'Who receives your report?' context 'official.h' %}</h2>
+<p>{{ official_channel }}</p>
+</section>
+{% endblock %}

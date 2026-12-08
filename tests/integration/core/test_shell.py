@@ -21,6 +21,8 @@ DEMO_EN = "Prototype with fictional demo data"
 DEMO_ES = "Prototipo con datos de demostración ficticios"
 SHELL_PATHS = ["/no-such-page", "/about", "/staff/queue"]
 
+pytestmark = pytest.mark.django_db  # /about reads the site texts
+
 
 @pytest.mark.parametrize("path", SHELL_PATHS)
 def test_story_001_the_911_region_is_the_first_element_with_a_tel_link(

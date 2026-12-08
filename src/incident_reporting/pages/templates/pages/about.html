@@ -1,0 +1,34 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% translate 'About' context 'nav.about' %} - {% translate 'Neighborhood Reports' context 'shell.name' %}{% endblock %}
+{% block content %}
+<h1>{% translate 'About' context 'nav.about' %}</h1>
+<section aria-labelledby="what-h">
+<h2 id="what-h">{% translate 'What this is' context 'about.what.h' %}</h2>
+<p>{% translate 'This is an independent community tool. It is not a Miami-Dade County service and it does not forward reports to the County.' context 'about.what' %}</p>
+<p>{% translate 'This is a prototype with fictional demo data. Do not use it for real reports.' context 'about.proto' %}</p>
+</section>
+<section aria-labelledby="emergency-h">
+<h2 id="emergency-h">{% translate 'In an emergency' context 'about.emergency.h' %}</h2>
+<p>{{ emergency_line1 }}</p>
+<p>{{ emergency_line2 }}</p>
+</section>
+<section aria-labelledby="county-h">
+<h2 id="county-h">{% translate 'County services' context 'about.county.h' %}</h2>
+<p>{{ official.value }}</p>
+<p>{{ hours.value }}</p>
+<p class="verified{% if not hours.last_verified_on %} verified--missing{% endif %}">{% if hours.last_verified_on %}{% blocktranslate with date=hours.last_verified_on|date:"DATE_FORMAT" context "official.verified" %}Last verified: {{ date }}{% endblocktranslate %}{% else %}{% translate 'Not yet verified' context 'official.unverified' %}{% endif %}</p>
+</section>
+<section aria-labelledby="handled-h">
+<h2 id="handled-h">{% translate 'How reports are handled' context 'about.handled.h' %}</h2>
+<p>{% translate 'A moderator reviews each report before it is published. Photos are approved one by one. Locations are shown rounded to about 100 m. Nothing on this site promises a response time or a repair.' context 'about.handled' %}</p>
+</section>
+<section aria-labelledby="languages-h">
+<h2 id="languages-h">{% translate 'Languages' context 'about.languages.h' %}</h2>
+<p>{% translate 'English and Spanish. Haitian Creole is planned.' context 'about.languages' %}</p>
+</section>
+<section aria-labelledby="contact-h">
+<h2 id="contact-h">{% translate 'Contact' context 'about.contact.h' %}</h2>
+<p>{% translate 'Contact details are not set in this prototype.' context 'about.contact' %}</p>
+</section>
+{% endblock %}

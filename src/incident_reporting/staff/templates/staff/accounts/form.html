@@ -1,0 +1,21 @@
+{% extends "core/base_staff.html" %}
+{% block title %}{% if form.errors %}Error: {% endif %}{% if creating %}Add staff account{% else %}Edit staff account{% endif %} - Neighborhood Reports{% endblock %}
+{% block content %}
+{% include "core/components/error_summary.html" with form=form %}
+<h1>{% if creating %}Add staff account{% else %}Edit {{ account.name }}{% endif %}</h1>
+<form method="post" novalidate>{% csrf_token %}
+{% include "core/components/field.html" with field=form.name %}
+{% include "core/components/field.html" with field=form.email %}
+<fieldset class="field{% if form.role.errors %} field--error{% endif %}" id="{{ form.role.id_for_label }}">
+<legend>Role</legend>
+{{ form.role }}
+{% for error in form.role.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+</fieldset>
+{% if creating %}
+{% include "core/components/field.html" with field=form.password hint=password_hint %}
+{% include "core/components/field.html" with field=form.password_confirm %}
+{% endif %}
+<button type="submit" class="btn btn--primary">Save account</button>
+<a href="{% url 'staff:accounts' %}">Cancel</a>
+</form>
+{% endblock %}

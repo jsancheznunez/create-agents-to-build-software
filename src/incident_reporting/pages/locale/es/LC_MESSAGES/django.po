@@ -1,0 +1,299 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: incident-reporting\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Home, About, Privacy and Lookup (ui-spec 6.1, 6.7, 6.9, 6.10, wireframes PUB-01, 08, 11, 12).
+# Draft by the design team: needs native-speaker review before any demo outside the team (UQ-03).
+
+msgctxt "home.h1"
+msgid "Report a non-emergency problem in Miami-Dade County"
+msgstr "Reporte un problema que no es una emergencia en el Condado de Miami-Dade"
+
+msgctxt "home.intro"
+msgid "Potholes, broken streetlights, illegal dumping, flooding and similar issues in public places. No account needed."
+msgstr "Baches, alumbrado público dañado, basura tirada ilegalmente, inundaciones y problemas similares en lugares públicos. No necesita una cuenta."
+
+msgctxt "home.before.h"
+msgid "Before you start"
+msgstr "Antes de empezar"
+
+msgctxt "home.before.1"
+msgid "A moderator reviews each report before it is published."
+msgstr "Un moderador revisa cada reporte antes de publicarlo."
+
+msgctxt "home.before.2"
+msgid "Your location is shown to the public only to about 100 m."
+msgstr "Su ubicación se muestra al público solo con una precisión de unos 100 m."
+
+msgctxt "home.before.3"
+msgid "Do not include names or phone numbers."
+msgstr "No incluya nombres ni números de teléfono."
+
+msgctxt "about.what.h"
+msgid "What this is"
+msgstr "Qué es esto"
+
+msgctxt "about.what"
+msgid "This is an independent community tool. It is not a Miami-Dade County service and it does not forward reports to the County."
+msgstr "Esta es una herramienta comunitaria independiente. No es un servicio del Condado de Miami-Dade y no envía reportes al Condado."
+
+msgctxt "about.proto"
+msgid "This is a prototype with fictional demo data. Do not use it for real reports."
+msgstr "Este es un prototipo con datos de demostración ficticios. No lo use para reportes reales."
+
+msgctxt "about.emergency.h"
+msgid "In an emergency"
+msgstr "En una emergencia"
+
+msgctxt "about.county.h"
+msgid "County services"
+msgstr "Servicios del Condado"
+
+msgctxt "official.verified"
+msgid "Last verified: %(date)s"
+msgstr "Última verificación: %(date)s"
+
+msgctxt "official.unverified"
+msgid "Not yet verified"
+msgstr "Aún no verificado"
+
+msgctxt "about.handled.h"
+msgid "How reports are handled"
+msgstr "Cómo se tramitan los reportes"
+
+msgctxt "about.handled"
+msgid "A moderator reviews each report before it is published. Photos are approved one by one. Locations are shown rounded to about 100 m. Nothing on this site promises a response time or a repair."
+msgstr "Un moderador revisa cada reporte antes de publicarlo. Las fotos se aprueban una por una. Las ubicaciones se muestran redondeadas a unos 100 m. Nada en este sitio promete un plazo de respuesta ni una reparación."
+
+msgctxt "about.languages.h"
+msgid "Languages"
+msgstr "Idiomas"
+
+msgctxt "about.languages"
+msgid "English and Spanish. Haitian Creole is planned."
+msgstr "Inglés y español. Se planea añadir criollo haitiano."
+
+msgctxt "about.contact.h"
+msgid "Contact"
+msgstr "Contacto"
+
+msgctxt "about.contact"
+msgid "Contact details are not set in this prototype."
+msgstr "En este prototipo no se han definido datos de contacto."
+
+msgctxt "privacy.collect.h"
+msgid "What we collect"
+msgstr "Qué datos recopilamos"
+
+msgctxt "privacy.table.caption"
+msgid "Data collected with a report"
+msgstr "Datos recopilados con un reporte"
+
+msgctxt "privacy.table.item"
+msgid "Item"
+msgstr "Dato"
+
+msgctxt "privacy.table.why"
+msgid "Why"
+msgstr "Para qué"
+
+msgctxt "privacy.table.who"
+msgid "Who can see it"
+msgstr "Quién puede verlo"
+
+msgctxt "privacy.row.desc"
+msgid "Category and description"
+msgstr "Categoría y descripción"
+
+msgctxt "privacy.why.desc"
+msgid "To describe the problem"
+msgstr "Para describir el problema"
+
+msgctxt "privacy.who.desc"
+msgid "Moderators. The public, after a moderator approves the report"
+msgstr "Los moderadores. El público, después de que un moderador apruebe el reporte"
+
+msgctxt "privacy.row.location"
+msgid "Location"
+msgstr "Ubicación"
+
+msgctxt "privacy.why.location"
+msgid "To show where the problem is"
+msgstr "Para mostrar dónde está el problema"
+
+msgctxt "privacy.who.location"
+msgid "Moderators see the exact point. The public sees a point rounded to about 100 m"
+msgstr "Los moderadores ven el punto exacto. El público ve un punto redondeado a unos 100 m"
+
+msgctxt "privacy.row.photos"
+msgid "Photos (optional)"
+msgstr "Fotos (opcional)"
+
+msgctxt "privacy.why.photos"
+msgid "To show the problem"
+msgstr "Para mostrar el problema"
+
+msgctxt "privacy.who.photos"
+msgid "Moderators. The public, only photos a moderator approves"
+msgstr "Los moderadores. El público, solo las fotos que un moderador apruebe"
+
+msgctxt "privacy.row.email"
+msgid "Email (optional)"
+msgstr "Correo electrónico (opcional)"
+
+msgctxt "privacy.why.email"
+msgid "To send status updates about your report"
+msgstr "Para enviar novedades sobre el estado de su reporte"
+
+msgctxt "privacy.who.email"
+msgid "Moderators only. It is never shown to the public"
+msgstr "Solo los moderadores. Nunca se muestra al público"
+
+msgctxt "privacy.public.h"
+msgid "What the public sees"
+msgstr "Qué ve el público"
+
+msgctxt "privacy.public"
+msgid "The public sees the moderated description, the category, an approximate location (about 100 m), approved photos and the status history."
+msgstr "El público ve la descripción moderada, la categoría, una ubicación aproximada (unos 100 m), las fotos aprobadas y el historial de estados."
+
+msgctxt "privacy.staff.h"
+msgid "What staff see"
+msgstr "Qué ve el personal"
+
+msgctxt "privacy.staff"
+msgid "Moderators see the exact location, all photos, the original description and your email if you gave one."
+msgstr "Los moderadores ven la ubicación exacta, todas las fotos, la descripción original y su correo electrónico si lo indicó."
+
+msgctxt "privacy.photos.h"
+msgid "Photos"
+msgstr "Fotos"
+
+msgctxt "privacy.photos"
+msgid "Photo metadata, including location, is removed. Photos are not public until a moderator approves each one."
+msgstr "Se eliminan los metadatos de las fotos, incluida la ubicación. Las fotos no son públicas hasta que un moderador apruebe cada una."
+
+msgctxt "privacy.retention.h"
+msgid "How long we keep it"
+msgstr "Cuánto tiempo lo conservamos"
+
+msgctxt "privacy.retention"
+msgid "We keep personal data for %(n)s months after you submit a report. After that the email, photos and exact location are deleted."
+msgstr "Conservamos los datos personales durante %(n)s meses después de enviar un reporte. Después se eliminan el correo electrónico, las fotos y la ubicación exacta."
+
+msgctxt "privacy.retention.rejected"
+msgid "Reports that were rejected or never reviewed are deleted after the same period."
+msgstr "Los reportes rechazados o que nunca se revisaron se eliminan después del mismo período."
+
+msgctxt "privacy.email.h"
+msgid "Email"
+msgstr "Correo electrónico"
+
+msgctxt "privacy.email"
+msgid "If you give an email address it is used only for updates about your report. Every email has a link to stop updates and delete your address."
+msgstr "Si indica un correo electrónico, se usa solo para enviarle novedades sobre su reporte. Cada correo incluye un enlace para dejar de recibirlas y eliminar su dirección."
+
+msgctxt "privacy.maps.h"
+msgid "Maps"
+msgstr "Mapas"
+
+msgctxt "privacy.maps"
+msgid "Map images are loaded from OpenStreetMap, which receives your network address and the map area you view. You can make a report without the map by typing the location."
+msgstr "Las imágenes del mapa se cargan desde OpenStreetMap, que recibe su dirección de red y el área del mapa que usted ve. Puede hacer un reporte sin el mapa escribiendo la ubicación."
+
+msgctxt "privacy.proto.h"
+msgid "This is a prototype"
+msgstr "Este es un prototipo"
+
+msgctxt "privacy.choices.h"
+msgid "Your choices"
+msgstr "Sus opciones"
+
+msgctxt "privacy.choices"
+msgid "Do not enter names, phone numbers or other personal details in the description. You can stop email updates at any time with the link in each email."
+msgstr "No escriba nombres, números de teléfono ni otros datos personales en la descripción. Puede dejar de recibir correos en cualquier momento con el enlace de cada correo."
+
+msgctxt "lookup.h1"
+msgid "Look up a report"
+msgstr "Consultar un reporte"
+
+msgctxt "lookup.label"
+msgid "Reference number"
+msgstr "Número de referencia"
+
+msgctxt "lookup.hint"
+msgid "Letters and numbers. Capitals, spaces and dashes do not matter."
+msgstr "Letras y números. No importan las mayúsculas, los espacios ni los guiones."
+
+msgctxt "lookup.button"
+msgid "Check status"
+msgstr "Consultar estado"
+
+msgctxt "lookup.busy"
+msgid "Checking..."
+msgstr "Consultando..."
+
+msgctxt "lookup.empty"
+msgid "Enter your reference number."
+msgstr "Escriba su número de referencia."
+
+msgctxt "lookup.notfound"
+msgid "We could not find a report with this reference. Check it and try again."
+msgstr "No encontramos un reporte con esta referencia. Revísela e inténtelo de nuevo."
+
+msgctxt "lookup.limit"
+msgid "Too many lookups. Please try again in a few minutes."
+msgstr "Demasiadas consultas. Inténtelo de nuevo en unos minutos."
+
+msgctxt "lookup.awaiting"
+msgid "A moderator has not reviewed this report yet. It is not public."
+msgstr "Un moderador aún no ha revisado este reporte. No es público."
+
+msgctxt "lookup.rejected"
+msgid "Not published. Reason: %(reason)s"
+msgstr "No publicado. Motivo: %(reason)s"
+
+msgctxt "lookup.rejected.911"
+msgid "If this is an emergency, call 911."
+msgstr "Si esto es una emergencia, llame al 911."
+
+msgctxt "lookup.history"
+msgid "Status history"
+msgstr "Historial de estados"
+
+msgctxt "lookup.public"
+msgid "View public report page"
+msgstr "Ver la página pública del reporte"
+
+msgctxt "lookup.note"
+msgid "Note: %(text)s"
+msgstr "Nota: %(text)s"
+
+msgctxt "lookup.result"
+msgid "Report %(ref)s"
+msgstr "Reporte %(ref)s"
+
+msgctxt "lookup.category"
+msgid "Category: %(category)s"
+msgstr "Categoría: %(category)s"
+
+msgctxt "lookup.submitted"
+msgid "Submitted: %(date)s"
+msgstr "Enviado: %(date)s"
+
+msgctxt "report.duplicate"
+msgid "Duplicate of"
+msgstr "Duplicado de"
+
+msgctxt "report.disclaimer"
+msgid "Status describes follow-up by community moderators, not by the County. No response time or repair is promised."
+msgstr "El estado describe el seguimiento de los moderadores comunitarios, no del Condado. No se promete ningún plazo de respuesta ni reparación."
+
+msgctxt "err.prefix"
+msgid "Error:"
+msgstr "Error:"

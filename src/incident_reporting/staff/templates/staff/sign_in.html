@@ -1,0 +1,20 @@
+{% extends "core/base.html" %}
+{% block title %}{% if error %}Error: {% endif %}Staff sign in - Neighborhood Reports{% endblock %}
+{% block content %}
+<h1>Staff sign in</h1>
+{% if error == "invalid" %}<div class="alert alert--error" role="alert" tabindex="-1" data-focus-on-load><span class="visually-hidden">Error: </span>Email or password is incorrect.</div>{% endif %}
+{% if error == "refused" %}<div class="alert alert--error" role="alert" tabindex="-1" data-focus-on-load><span class="visually-hidden">Error: </span>Too many attempts. Try again later.</div>{% endif %}
+{% if expired and not error %}<div class="alert alert--info" role="status">You were signed out because you were inactive. Sign in to continue.</div>{% endif %}
+<form method="post" action="{% url 'staff:sign_in' %}" novalidate>{% csrf_token %}
+{{ form.next }}
+<div class="field">
+<label for="{{ form.email.id_for_label }}">Email</label>
+{{ form.email }}
+</div>
+<div class="field">
+<label for="{{ form.password.id_for_label }}">Password</label>
+{{ form.password }}
+</div>
+<button type="submit" class="btn btn--primary" data-busy-label="Signing in...">Sign in</button>
+</form>
+{% endblock %}

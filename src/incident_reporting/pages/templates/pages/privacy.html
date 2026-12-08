@@ -1,0 +1,58 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% translate 'Privacy' context 'nav.privacy' %} - {% translate 'Neighborhood Reports' context 'shell.name' %}{% endblock %}
+{% block content %}
+<h1>{% translate 'Privacy' context 'nav.privacy' %}</h1>
+<section aria-labelledby="collect-h">
+<h2 id="collect-h">{% translate 'What we collect' context 'privacy.collect.h' %}</h2>
+<div role="region" aria-label="{% translate 'What we collect' context 'privacy.collect.h' %}" tabindex="0" class="table-scroll">
+<table class="data-table">
+<caption>{% translate 'Data collected with a report' context 'privacy.table.caption' %}</caption>
+<thead><tr>
+<th scope="col">{% translate 'Item' context 'privacy.table.item' %}</th>
+<th scope="col">{% translate 'Why' context 'privacy.table.why' %}</th>
+<th scope="col">{% translate 'Who can see it' context 'privacy.table.who' %}</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row">{% translate 'Category and description' context 'privacy.row.desc' %}</th><td>{% translate 'To describe the problem' context 'privacy.why.desc' %}</td><td>{% translate 'Moderators. The public, after a moderator approves the report' context 'privacy.who.desc' %}</td></tr>
+<tr><th scope="row">{% translate 'Location' context 'privacy.row.location' %}</th><td>{% translate 'To show where the problem is' context 'privacy.why.location' %}</td><td>{% translate 'Moderators see the exact point. The public sees a point rounded to about 100 m' context 'privacy.who.location' %}</td></tr>
+<tr><th scope="row">{% translate 'Photos (optional)' context 'privacy.row.photos' %}</th><td>{% translate 'To show the problem' context 'privacy.why.photos' %}</td><td>{% translate 'Moderators. The public, only photos a moderator approves' context 'privacy.who.photos' %}</td></tr>
+<tr><th scope="row">{% translate 'Email (optional)' context 'privacy.row.email' %}</th><td>{% translate 'To send status updates about your report' context 'privacy.why.email' %}</td><td>{% translate 'Moderators only. It is never shown to the public' context 'privacy.who.email' %}</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section aria-labelledby="public-h">
+<h2 id="public-h">{% translate 'What the public sees' context 'privacy.public.h' %}</h2>
+<p>{% translate 'The public sees the moderated description, the category, an approximate location (about 100 m), approved photos and the status history.' context 'privacy.public' %}</p>
+</section>
+<section aria-labelledby="staff-h">
+<h2 id="staff-h">{% translate 'What staff see' context 'privacy.staff.h' %}</h2>
+<p>{% translate 'Moderators see the exact location, all photos, the original description and your email if you gave one.' context 'privacy.staff' %}</p>
+</section>
+<section aria-labelledby="photos-h">
+<h2 id="photos-h">{% translate 'Photos' context 'privacy.photos.h' %}</h2>
+<p>{% translate 'Photo metadata, including location, is removed. Photos are not public until a moderator approves each one.' context 'privacy.photos' %}</p>
+</section>
+<section aria-labelledby="retention-h">
+<h2 id="retention-h">{% translate 'How long we keep it' context 'privacy.retention.h' %}</h2>
+<p>{% blocktranslate with n=months context "privacy.retention" %}We keep personal data for {{ n }} months after you submit a report. After that the email, photos and exact location are deleted.{% endblocktranslate %}</p>
+<p>{% translate 'Reports that were rejected or never reviewed are deleted after the same period.' context 'privacy.retention.rejected' %}</p>
+</section>
+<section aria-labelledby="email-h">
+<h2 id="email-h">{% translate 'Email' context 'privacy.email.h' %}</h2>
+<p>{% translate 'If you give an email address it is used only for updates about your report. Every email has a link to stop updates and delete your address.' context 'privacy.email' %}</p>
+</section>
+<section aria-labelledby="maps-h">
+<h2 id="maps-h">{% translate 'Maps' context 'privacy.maps.h' %}</h2>
+<p>{% translate 'Map images are loaded from OpenStreetMap, which receives your network address and the map area you view. You can make a report without the map by typing the location.' context 'privacy.maps' %}</p>
+</section>
+<section aria-labelledby="proto-h">
+<h2 id="proto-h">{% translate 'This is a prototype' context 'privacy.proto.h' %}</h2>
+<p>{% translate 'This is a prototype with fictional demo data. Do not use it for real reports.' context 'about.proto' %}</p>
+</section>
+<section aria-labelledby="choices-h">
+<h2 id="choices-h">{% translate 'Your choices' context 'privacy.choices.h' %}</h2>
+<p>{% translate 'Do not enter names, phone numbers or other personal details in the description. You can stop email updates at any time with the link in each email.' context 'privacy.choices' %}</p>
+</section>
+{% endblock %}

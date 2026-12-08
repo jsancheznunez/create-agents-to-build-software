@@ -1,2 +1,5 @@
 {% extends "core/base.html" %}
-{% block header %}{% include "core/components/staff_header.html" %}{% endblock %}
+{% load staff_session %}
+{% block header %}{% include "core/components/staff_header.html" %}{% if user.is_authenticated %}{% session_warning %}{% endif %}
+{% for message in messages %}<div class="alert alert--{% if message.level_tag == 'error' %}error{% else %}success{% endif %}" role="status">{{ message }}</div>
+{% endfor %}{% endblock %}

@@ -10,6 +10,7 @@ from django.http import HttpResponse
 from django.test import Client, RequestFactory
 
 from incident_reporting.core import views
+from incident_reporting.core.stubs import not_built_response
 
 PROBE = "tests.integration.core.urls_probe"
 DEMO_LINE = b"Prototype with fictional demo data"
@@ -29,13 +30,14 @@ def test_a_404_page_is_inside_the_shell(client: Client) -> None:
     assert b"dismiss" not in response.content.lower()
 
 
-def test_the_stub_page_says_not_built_yet(client: Client) -> None:
-    response = client.get("/about")
+def test_the_stub_page_says_not_built_yet() -> None:
+    response = not_built_response(RequestFactory().get("/anything"))
     assert response.status_code == 501
     assert b"Not built yet" in response.content
     assert b'href="tel:911"' in response.content
 
 
+@pytest.mark.django_db
 @pytest.mark.parametrize("path", ["/no-such-page", "/about"])
 def test_the_demo_label_follows_demo_mode(client: Client, settings: Any, path: str) -> None:
     settings.DEMO_MODE = True

@@ -1,0 +1,21 @@
+{% extends "core/base_staff.html" %}
+{% block title %}Staff accounts - Neighborhood Reports{% endblock %}
+{% block content %}
+<h1>Staff accounts</h1>
+<p><a class="btn btn--primary" href="{% url 'staff:account_new' %}">Add staff account</a></p>
+<div role="region" aria-label="Staff accounts" tabindex="0" class="table-scroll">
+<table class="data-table"><caption>Staff accounts</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+<tbody>
+{% for account in accounts %}<tr>
+<td>{{ account.name }}</td>
+<td>{{ account.email }}</td>
+<td>{{ account.get_role_display }}</td>
+<td>{% if account.is_active %}Active{% else %}Deactivated{% endif %}</td>
+<td><a href="{% url 'staff:account_edit' id=account.pk %}">Edit {{ account.name }}</a>
+{% if account.is_active %}<a href="{% url 'staff:account_deactivate' id=account.pk %}">Deactivate {{ account.name }}</a>
+{% else %}<form method="post" action="{% url 'staff:account_reactivate' id=account.pk %}">{% csrf_token %}<button type="submit" class="link-button">Reactivate {{ account.name }}</button></form>{% endif %}</td>
+</tr>
+{% endfor %}</tbody>
+</table></div>
+{% endblock %}

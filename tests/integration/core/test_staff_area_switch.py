@@ -34,6 +34,7 @@ def test_the_404_for_a_disabled_staff_area_is_the_normal_not_found_page(settings
     assert response["Content-Security-Policy"]
 
 
+@pytest.mark.django_db
 @pytest.mark.parametrize("route", PUBLIC_ROUTES, ids=[r.view_name for r in PUBLIC_ROUTES])
 def test_public_routes_are_unaffected_by_the_switch(route: RouteInfo, settings: Any) -> None:
     settings.STAFF_AREA_ENABLED = False

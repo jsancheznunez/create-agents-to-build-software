@@ -1,0 +1,48 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% if form.errors or not_found or rate_limited %}{% translate 'Error:' context 'err.prefix' %} {% endif %}{% translate 'Look up a report' context 'nav.lookup' %} - {% translate 'Neighborhood Reports' context 'shell.name' %}{% endblock %}
+{% block content %}
+{% include "core/components/error_summary.html" with form=form %}
+<h1>{% translate 'Look up a report' context 'lookup.h1' %}</h1>
+{% if not_found %}<div class="alert alert--error" role="alert" tabindex="-1" data-focus-on-load><span class="visually-hidden">{% translate 'Error:' context 'err.prefix' %} </span>{% translate 'We could not find a report with this reference. Check it and try again.' context 'lookup.notfound' %}</div>{% endif %}
+{% if rate_limited %}<div class="alert alert--error" role="alert" tabindex="-1" data-focus-on-load><span class="visually-hidden">{% translate 'Error:' context 'err.prefix' %} </span>{% translate 'Too many lookups. Please try again in a few minutes.' context 'lookup.limit' %}</div>{% endif %}
+<form method="post" action="{% url 'pages:lookup' %}" novalidate>{% csrf_token %}
+<div class="field{% if form.reference.errors %} field--error{% endif %}">
+<label for="id_reference">{% translate 'Reference number' context 'lookup.label' %}</label>
+<p class="field__hint" id="id_reference-hint">{% translate 'Letters and numbers. Capitals, spaces and dashes do not matter.' context 'lookup.hint' %}</p>
+{{ form.reference }}
+{% for error in form.reference.errors %}<p class="field__error" id="id_reference-error">{{ error }}</p>{% endfor %}
+</div>
+<button type="submit" class="btn btn--primary" data-busy-label="{% translate 'Checking...' context 'lookup.busy' %}">{% translate 'Check status' context 'lookup.button' %}</button>
+</form>
+{% if result %}
+<section class="panel" aria-labelledby="result-h">
+<h2 id="result-h" tabindex="-1" data-focus-on-load>{% blocktranslate with ref=reference_display context "lookup.result" %}Report {{ ref }}{% endblocktranslate %}</h2>
+{% if result.state == "awaiting" %}
+{% include "core/components/status_chip.html" with status="SUBMITTED" label=result.label %}
+<p>{% blocktranslate with category=result.category context "lookup.category" %}Category: {{ category }}{% endblocktranslate %}</p>
+<p>{% blocktranslate with date=result.submitted_at|date:"DATE_FORMAT" context "lookup.submitted" %}Submitted: {{ date }}{% endblocktranslate %}</p>
+<p>{% translate 'A moderator has not reviewed this report yet. It is not public.' context 'lookup.awaiting' %}</p>
+{% elif result.state == "rejected" %}
+{% include "core/components/status_chip.html" with status="REJECTED" label=result.label %}
+<p>{% blocktranslate with category=result.category context "lookup.category" %}Category: {{ category }}{% endblocktranslate %}</p>
+<p>{% blocktranslate with date=result.submitted_at|date:"DATE_FORMAT" context "lookup.submitted" %}Submitted: {{ date }}{% endblocktranslate %}</p>
+<p>{% blocktranslate with reason=result.rejection_reason_label context "lookup.rejected" %}Not published. Reason: {{ reason }}{% endblocktranslate %}</p>
+{% if result.is_emergency_rejection %}<p><strong>{% translate 'If this is an emergency, call 911.' context 'lookup.rejected.911' %}</strong></p>{% endif %}
+{% if result.duplicate_of %}<p>{% translate 'Duplicate of' context 'report.duplicate' %} <a href="{% url 'browse:report' public_id=result.duplicate_of.public_id %}">{{ result.duplicate_of.label }}</a></p>{% endif %}
+{% else %}
+{% include "core/components/status_chip.html" with status=chip_status label=result.label %}
+{% if result.shows_disclaimer %}{% translate 'Status describes follow-up by community moderators, not by the County. No response time or repair is promised.' context 'report.disclaimer' as disclaimer_text %}{% include "core/components/disclaimer.html" with text=disclaimer_text %}{% endif %}
+<p>{% blocktranslate with category=result.category context "lookup.category" %}Category: {{ category }}{% endblocktranslate %}</p>
+<p>{% blocktranslate with date=result.submitted_at|date:"DATE_FORMAT" context "lookup.submitted" %}Submitted: {{ date }}{% endblocktranslate %}</p>
+{% if result.history %}
+<h3>{% translate 'Status history' context 'lookup.history' %}</h3>
+<ol class="history-list">{% for entry in result.history %}<li><time datetime="{{ entry.occurred_at|date:'c' }}">{{ entry.occurred_at|date:"DATE_FORMAT" }}</time> - {{ entry.label }}{% if entry.public_note %}. {% blocktranslate with text=entry.public_note context "lookup.note" %}Note: {{ text }}{% endblocktranslate %}{% endif %}</li>
+{% endfor %}</ol>
+{% endif %}
+{% if result.duplicate_of %}<p>{% translate 'Duplicate of' context 'report.duplicate' %} <a href="{% url 'browse:report' public_id=result.duplicate_of.public_id %}">{{ result.duplicate_of.label }}</a></p>{% endif %}
+<p><a href="{% url 'browse:report' public_id=result.public_id %}">{% translate 'View public report page' context 'lookup.public' %}</a></p>
+{% endif %}
+</section>
+{% endif %}
+{% endblock %}

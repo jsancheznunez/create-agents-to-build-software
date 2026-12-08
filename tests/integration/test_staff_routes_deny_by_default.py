@@ -85,6 +85,10 @@ def test_a_moderator_is_not_denied_on_staff_routes(route: RouteInfo, moderator: 
     client = Client()
     client.force_login(moderator)
     response = client.get(route.path)
+    if route.view_name == "staff:home":  # contract 2.2: 302 to the queue, not a denial
+        assert response.status_code == 302
+        assert response["Location"] == "/staff/queue"
+        return
     assert response.status_code not in {302, 401, 403}
 
 

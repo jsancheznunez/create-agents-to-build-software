@@ -1,0 +1,9 @@
+{% load static %}{# Session warning (REQ-105, WCAG 2.2.1). Shown by session-warning.js shortly before the idle limit. #}
+<div id="session-warning" class="alert alert--warning" role="alert" hidden
+ data-idle-seconds="{{ staff_idle_seconds }}" data-warn-seconds="{{ staff_warn_seconds }}"
+ data-extend-url="{% url 'staff:extend' %}" data-sign-in-url="{% url 'staff:sign_in' %}">
+<p>Your session will end soon because of inactivity.</p>
+<input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+<button type="button" class="btn btn--primary" id="session-extend">Stay signed in</button>
+</div>
+<script src="{% static 'staff/session-warning.js' %}" defer></script>

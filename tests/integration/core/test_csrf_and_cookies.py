@@ -127,18 +127,21 @@ def test_set_language_ignores_an_unknown_language() -> None:
     assert "django_language" not in response.cookies
 
 
+@pytest.mark.django_db
 def test_the_chosen_language_is_used_on_the_next_page() -> None:
     client = Client()
     client.post("/i18n/setlang", {"language": "es", "next": "/about"})
     assert b'lang="es"' in client.get("/about").content
 
 
+@pytest.mark.django_db
 def test_the_language_follows_accept_language_without_a_cookie() -> None:
     response = Client().get("/about", headers={"Accept-Language": "es-MX,es;q=0.9"})
     assert b'lang="es"' in response.content
     assert response["Content-Language"] == "es"
 
 
+@pytest.mark.django_db
 def test_an_unsupported_language_falls_back_to_english() -> None:
     response = Client().get("/about", headers={"Accept-Language": "fr"})
     assert b'lang="en"' in response.content

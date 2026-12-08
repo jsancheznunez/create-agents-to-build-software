@@ -1,0 +1,8 @@
+{% extends "core/base_staff.html" %}
+{% block title %}{% if error %}Error: {% endif %}Deactivate {{ account.name }} - Neighborhood Reports{% endblock %}
+{% block content %}
+{% if error %}<div class="error-summary" role="alert" tabindex="-1" data-focus-on-load><h2>There is a problem</h2><p>{{ error }}</p></div>{% endif %}
+<h1>Deactivate {{ account.name }}?</h1>
+<p>They will no longer be able to sign in. Their past actions stay on record.</p>
+<form method="post">{% csrf_token %}<button type="submit" class="btn btn--danger">Deactivate</button> <a href="{% url 'staff:accounts' %}">Cancel</a></form>
+{% endblock %}

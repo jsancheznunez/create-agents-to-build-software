@@ -25,9 +25,10 @@ def assert_html_headers(response: Any) -> None:
     assert not response.has_header("Access-Control-Allow-Origin")
 
 
+@pytest.mark.django_db
 def test_sr030_a_public_page_has_the_headers(client: Client) -> None:
     response = client.get("/about")
-    assert response.status_code == 501  # stub until WP-008
+    assert response.status_code == 200
     assert_html_headers(response)
     assert response["Referrer-Policy"] == "strict-origin-when-cross-origin"
     assert not response.has_header("Strict-Transport-Security")
@@ -80,8 +81,9 @@ def test_sr033_report_pages_are_not_cached(client: Client) -> None:
     assert client.get("/report/check").headers["Cache-Control"] == "no-store"
 
 
+@pytest.mark.django_db
 def test_sr033_public_photos_use_no_cache_and_a_same_origin_policy(client: Client) -> None:
-    response = client.get("/photos/" + "A" * 22)
+    response = client.get("/photos/" + "A" * 22)  # unknown id: the 404 carries the photo headers
     assert response["Cache-Control"] == "no-cache"
     assert response["Cross-Origin-Resource-Policy"] == "same-origin"
 
@@ -90,6 +92,7 @@ def test_sr033_the_map_points_api_uses_no_cache(client: Client) -> None:
     assert client.get("/api/v1/public/map-points")["Cache-Control"] == "no-cache"
 
 
+@pytest.mark.django_db
 def test_sr034_hsts_appears_only_with_secure_cookies(client: Client, settings: Any) -> None:
     settings.COOKIE_SECURE = True
     assert client.get("/about")["Strict-Transport-Security"] == "max-age=31536000"
@@ -108,6 +111,7 @@ def test_sr074_no_admin_media_or_debug_routes(client: Client, path: str) -> None
     assert client.get(path).status_code == 404
 
 
+@pytest.mark.django_db
 def test_the_csp_follows_the_configured_tile_origin(client: Client, settings: Any) -> None:
     settings.MAP_TILE_CSP_SOURCE = "https://*.tiles.example.net"
     csp = client.get("/about")["Content-Security-Policy"]
