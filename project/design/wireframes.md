@@ -106,6 +106,7 @@ Mobile (320 px) layout and reading order:
 | cannot speak. Not monitored.             |
 | Independent community tool, not an       |
 | official Miami-Dade County service.      |
+| Prototype with fictional demo data       |  <- footer.demo, REQUIRED
 +------------------------------------------+
 ```
 
@@ -118,6 +119,7 @@ Rules:
 6. Independence notice is the text on its own line under the header, on every page (STORY-002 AC1), 14 px minimum, normal contrast. Not hidden at small sizes.
 7. Language switch: two links or buttons. The current language is marked with `aria-current="true"` and also visibly (bold with underline) and the other has `lang="es"` or `lang="en"`. On form pages the switch is a submit button that carries the entered values (UX-001 section 3.2).
 8. The `<html lang>` is `en` or `es`. Reporter-written text carries `lang` only if known (not detected), so it is left unmarked.
+9. Demo label (REQ-029, STORY-035 AC7 and AC8, ui-spec DEC-12): the footer ends with the text "Prototype with fictional demo data" (Spanish: "Prototipo con datos de demostración ficticios"). It is required on every public page and every staff page, including 404, 500, sign in and confirm pages, while the seeded demo dataset is in use. It has no link, no dismiss control and is visible at all widths.
 
 Desktop (from 768 px): one row header: wordmark left, primary links centre, language switch right. Notice below the header, full width. Content max width 960 px, centred. Banner text on one line, "Call 911" button right.
 
@@ -440,7 +442,7 @@ Result variants (each in a `Panel`, with the `StatusChip` always including text)
 |---|---|
 | Initial | Only the form |
 | Awaiting review | h2 "Report K7QM-4TXP-9WDR". Chip "Awaiting review". Category, submitted date. Text: "A moderator has not reviewed this report yet. It is not public." No photos, email or exact location |
-| Published | Chip with the public status label. Category, submitted date. "Status history": a list (date, status, public note). Link "View public report page" |
+| Published | Chip with the public status label. Directly under the chip: the status disclaimer "Status describes follow-up by community moderators, not by the County. No response time or repair is promised." (report.disclaimer). Category, submitted date. "Status history": a list (date, status, public note). Link "View public report page". A closed report with the reason "official channel" reads "Closed: please use the official County channel (311)" |
 | Rejected | Chip "Not published". "Reason: {reason in the selected language}". For reason "emergency": plus "If this is an emergency, call 911." For "duplicate": plus link to the original if published |
 | Not found, malformed or deleted | Error alert (not a chip): "We could not find a report with this reference. Check it and try again." Nothing else |
 | Rate limited | "Too many lookups. Please try again in a few minutes." |
@@ -470,6 +472,8 @@ Mobile layout:
 h1  Browse reported issues
 p   Only reports that a moderator has approved. Locations are
     approximate (about 100 m).
+p   Status describes follow-up by community moderators, not by the
+    County. No response time or repair is promised.   (report.disclaimer)
 details "Filters (2 active)"     <- native disclosure, closed by default
   fieldset Status:  (o) Open or being followed up  ( ) Resolved or closed
   fieldset Category: [x] Pothole ... (12 checkboxes)
@@ -479,7 +483,7 @@ Skip links: <Skip map, go to the list>
 +------------------------------------------+
 | MAP region (aria-label "Map of reports.  |
 | The list below has the same reports.")   |
-| clustered markers, (c) OpenStreetMap     |
+| markers (capped), (c) OpenStreetMap      |
 +------------------------------------------+
 ol  list (20 per page, newest first)
   li  <Pothole or road damage>  [Open]
@@ -490,7 +494,7 @@ nav "Pages":  <Previous>  Page 2 of 4  <Next>
 ```
 
 Behaviour:
-1. The map shows markers for all reports that match the filters (clustered, REQ-133), the list shows 20 per page. Every report on the map is in the list pages (STORY-014 AC4).
+1. The map shows markers for the reports that match the filters, newest first, up to a server-side cap (no clustering plugin, ui-spec DEC-13, UQ-05 resolved). When the cap applies, a text line above the map says "The map shows the {shown} newest of {total} reports. The list has all of them." The list shows 20 per page and is the complete view. Every report on the map is in the list pages (STORY-014 AC4). The disclaimer under the intro is always shown (ui-spec DEC-14).
 2. A marker opens a popup: category, status chip text, short text, link "View report". Popup is keyboard reachable when the marker has focus. Because the list is the complete keyboard equivalent, markers are not in the tab order (decision DEC-03 in ui-spec), and the map container is still focusable for pan and zoom.
 3. Status is always text (chip or popup text), never marker colour alone (REQ-106). Markers all use the same shape and colour.
 4. Filters are a normal `GET` form. Apply reloads the page with the query string, so the address can be shared (AC4). The status filter has exactly two values from AC2, default "Open or being followed up".
@@ -535,9 +539,11 @@ p   Approximate position, rounded to about 100 m: 25.762, -80.192
 h2  Status history
 ol  Dec 3, 2026  Being followed up. Note: "..."
     Dec 2, 2026  Open
-p   This site is not an official County service. Status describes
-    follow-up by community moderators.
+p   Status describes follow-up by community moderators, not by the
+    County. No response time or repair is promised.   (report.disclaimer)
 ```
+
+The same disclaimer paragraph also appears directly under the `h1` and chip, so it is read with the status. Wording is the PRD 7.3 text.
 
 Behaviour: no internal notes, assignee, email, exact location or hidden photos (STORY-016 AC2). Photo `alt` text is generated from category and position ("Photo 1 of 2 for <category> report"), since moderators describe nothing. The reference number is not shown on this page (not needed; see ui-spec DEC-06).
 
@@ -577,7 +583,7 @@ Stories: STORY-018 AC1, AC4. Route `/privacy`.
 
 # Staff screens
 
-Staff UI is simpler: English only, plain tables and forms, same tokens and accessibility rules. Shell: compact emergency line (one row "Emergency? Call 911" link), independence notice, staff nav (UX-001 section 2.2), main, no footer links needed other than Sign out.
+Staff UI is simpler: English only, plain tables and forms, same tokens and accessibility rules. Shell: compact emergency line (one row "Emergency? Call 911" link), independence notice, staff nav (UX-001 section 2.2), main, a footer with only Sign out and the required demo label "Prototype with fictional demo data" (REQ-029, ui-spec DEC-12). Every staff screen below inherits that footer, including the 403, confirm and error pages.
 
 ## STF-01 Staff sign in
 

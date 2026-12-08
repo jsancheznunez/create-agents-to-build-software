@@ -4,7 +4,7 @@ title: Report lifecycle, submission and moderation processes
 status: IN_REVIEW
 owner: business-analyst
 updated: 2026-12-06
-links: [PRD-001, REQ-003, REQ-016, REQ-017, REQ-018, REQ-024, STORY-003, STORY-010, STORY-021, STORY-024, STORY-030, STORY-034]
+links: [PRD-001, REQ-003, REQ-016, REQ-017, REQ-018, REQ-024, REQ-028, STORY-003, STORY-012, STORY-016, STORY-010, STORY-021, STORY-024, STORY-030, STORY-034]
 ---
 # Business processes
 
@@ -38,9 +38,13 @@ Caption: the six report statuses and every allowed transition. Only staff change
 | SUBMITTED | Received, waiting for moderation | No (reporter sees the status by reference only) | Awaiting review / En espera de revisión |
 | APPROVED | Moderated and published. No follow-up recorded yet | Yes | Open / Abierto |
 | REJECTED | Not published. Has a rejection reason (BR-04) | No (reporter sees the status and reason by reference only) | Not published / No publicado |
-| IN_PROGRESS | A moderator is following up, for example by passing the details to the official channel or checking the site. **Does not mean that a repair is scheduled** (AS-10) | Yes | Being followed up / En seguimiento |
+| IN_PROGRESS | A moderator is following up, for example by checking the site or pointing the reporter to the official channel. **Does not mean that a repair is scheduled** (AS-10) | Yes | Being followed up / En seguimiento |
 | RESOLVED | A moderator has a reasonable indication that the issue no longer exists | Yes | Resolved / Resuelto |
 | CLOSED | No further follow-up. Has a closure reason (BR-05) | Yes | Closed / Cerrado |
+
+Rules for the public labels (REQ-028):
+- Wherever "Open" or "Being followed up" is shown publicly (lookup result, public report page, browse page, status emails), the same view shows the status disclaimer (PRD 7.3): status describes follow-up by community moderators, not by the County, and no response time or repair is promised.
+- Closure reasons (BR-05) are: duplicate; please use the official County channel (311); could not be verified; no longer relevant. The official-channel reason is shown publicly as "Closed: please use the official County channel (311)". It is never worded as "referred", "forwarded" or "sent" to the County.
 
 Design input (RES-001, not a requirement): if the data model mirrors Open311, APPROVED and IN_PROGRESS map to `open`, and RESOLVED and CLOSED map to `closed`.
 
@@ -67,19 +71,20 @@ flowchart TD
   B --> C{"Emergency check: is anyone in danger or is it happening now?"}
   C -- Yes or not sure --> D["911 guidance: call 911, text 911 if you cannot speak. Form not opened"]
   D --> C
-  C -- No --> E["Choose category, emergency hint shown"]
+  C -- No --> E["What and where: category (emergency hint shown) and location"]
   E --> F{"How to give the location?"}
   F -- Map tap or keyboard --> G[Map point inside the service area]
   F -- Device location --> G
   F -- No map --> H[Text location description]
-  G --> I[Description, noticed-on date, 0-3 photos, optional email]
+  G --> I[Details: description, noticed-on date, 0-3 photos, optional email]
   H --> I
   I --> J{"Valid and within limits?"}
   J -- No --> K["Errors listed, input kept"] --> I
-  J -- Yes --> L[Confirmation: reference number, not sent to the County, 311 pointer]
+  J -- Yes --> R[Review: check entries, Edit links, Submit]
+  R --> L[Confirmation: reference number, not sent to the County, 311 pointer]
 ```
 
-Caption: the happy path is home, emergency check, category, location, details, confirmation (at most 5 screens, G1). The "not sure" answer is treated like "yes" and shows the 911 guidance, from which the reporter can go back.
+Caption: after Home, the happy path has 5 screens: emergency check, what and where (category and location on one screen), details, review, confirmation (G1, STORY-010 AC6; Home is not counted). The "not sure" answer is treated like "yes" and shows the 911 guidance, from which the reporter can go back.
 
 ## 3. Moderation (staff)
 
@@ -93,7 +98,7 @@ flowchart TD
   V --> W[Approve: published with rounded location]
   W --> X{Follow-up}
   X --> Y[IN_PROGRESS with public note]
-  Y --> Z[RESOLVED, or CLOSED with reason]
+  Y --> Z["RESOLVED, or CLOSED with reason (BR-05)"]
   X --> Z
 ```
 

@@ -65,7 +65,7 @@ The goals come from BRIEF-001 section 3. The measures are sharpened for a **loca
 
 | # | Goal | Success measure (prototype) | How it is checked | Stories |
 |---|---|---|---|---|
-| G1 | Anyone can report an incident quickly from a phone or desktop, without an account | (a) A first-time user submits a report with category, device location and description in **under 3 minutes** (median of at least 5 moderated test runs). (b) The happy path needs **at most 5 screens** from the home page to the confirmation. (c) No account or personal data is needed to submit | QA timing script plus usability test | STORY-003 to STORY-011, STORY-017 |
+| G1 | Anyone can report an incident quickly from a phone or desktop, without an account | (a) A first-time user submits a report with category, device location and description in **under 3 minutes** (median of at least 5 moderated test runs). (b) The happy path needs **at most 5 screens after the home page** (Home is not counted): emergency check, what and where, details, review, confirmation. (c) No account or personal data is needed to submit | QA timing script plus usability test | STORY-003 to STORY-011, STORY-017 |
 | G2 | Each report captures what, where and when in a usable form | **100%** of submitted reports have a category, a description and a location (map point or text location description). **100%** of published reports have a map point. Every report has a submitted date-time | Validation ACs; database check on demo data | STORY-004 to STORY-008, STORY-023 |
 | G3 | Reports can be triaged, assigned, given a status and closed | **100%** of reports have exactly one current status and a complete, time-stamped history of every status change, with the actor. Moderators can carry a report from SUBMITTED to RESOLVED or CLOSED without leaving the staff area | Process ACs; audit-trail check | STORY-019 to STORY-031 |
 | G4 | Reporters can follow what happened to their report | **100%** of submissions return a reference number on screen. Looking up a valid reference shows the current status and the public history. If STORY-009 and STORY-013 are built: with an email given, every status change sends a notification (to the local test mailbox in the prototype) | Lookup and notification ACs | STORY-010, STORY-012, STORY-013, STORY-016 |
@@ -124,7 +124,8 @@ Each requirement traces to at least one story, and each story traces back (secti
 | REQ-025 | The prototype starts with a seeded, fictional demo dataset and demo staff accounts | MUST | all | STORY-035 |
 | REQ-026 | Staff can export published, non-personal report data as CSV | COULD | G3 | STORY-038 |
 | REQ-027 | A reporter can search for an address to place the map point (submit-on-demand, not search-as-you-type) | COULD | G1, G5 | STORY-036 |
-| REQ-028 | No product text promises or implies a response time, a repair, or that the report reaches the county | MUST | G6 | STORY-002, STORY-010, STORY-024 |
+| REQ-028 | No product text promises or implies a response time, a repair, or that the report reaches the county. Wherever the public status labels "Open" or "Being followed up" are shown (lookup result, public report page, browse page, status emails), the same view shows the status disclaimer (section 7.3) saying that status describes follow-up by community moderators and that no response time or repair is promised | MUST | G6 | STORY-002, STORY-010, STORY-012, STORY-013, STORY-014, STORY-016, STORY-024 |
+| REQ-029 | While the prototype runs with the seeded demo dataset (REQ-025), every page, public and staff, shows a footer label "Prototype with fictional demo data" (Spanish: "Prototipo con datos de demostración ficticios") so that no viewer mistakes demo reports for real ones | MUST | G6 | STORY-035 |
 
 ### 5.1 Traceability: story to requirements
 
@@ -141,17 +142,17 @@ Each requirement traces to at least one story, and each story traces back (secti
 | STORY-009 | REQ-008 | STORY-029 | REQ-022 |
 | STORY-010 | REQ-009, REQ-028 | STORY-030 | REQ-018 |
 | STORY-011 | REQ-010 | STORY-031 | REQ-015 |
-| STORY-012 | REQ-011 | STORY-032 | REQ-004, REQ-023 |
-| STORY-013 | REQ-008 | STORY-033 | REQ-023, REQ-024 |
-| STORY-014 | REQ-012 | STORY-034 | REQ-024 |
-| STORY-015 | REQ-012 | STORY-035 | REQ-025 |
-| STORY-016 | REQ-012 | STORY-036 | REQ-027, REQ-005 |
+| STORY-012 | REQ-011, REQ-028 | STORY-032 | REQ-004, REQ-023 |
+| STORY-013 | REQ-008, REQ-028 | STORY-033 | REQ-023, REQ-024 |
+| STORY-014 | REQ-012, REQ-028 | STORY-034 | REQ-024 |
+| STORY-015 | REQ-012 | STORY-035 | REQ-025, REQ-029 |
+| STORY-016 | REQ-012, REQ-028 | STORY-036 | REQ-027, REQ-005 |
 | STORY-017 | REQ-013 | STORY-037 | REQ-021, REQ-012 |
 | STORY-018 | REQ-014, REQ-002 | STORY-038 | REQ-026 |
 | STORY-019 | REQ-015 | STORY-039 | REQ-022 |
 | STORY-020 | REQ-016 | | |
 
-Every REQ-001 to REQ-028 appears in this table, and every story appears in section 5. The NFR-to-story trace is in `project/specs/nfr.md`.
+Every REQ-001 to REQ-029 appears in this table, and every story appears in section 5. The NFR-to-story trace is in `project/specs/nfr.md`.
 
 ## 6. Non-functional requirements (summary)
 
@@ -210,6 +211,8 @@ These texts are configuration, not code (STORY-033), and carry a "last verified"
 | Emergency banner | "Emergency, or a crime or fire in progress? Call 911. If you cannot speak safely, you can text 911. This app is not monitored for emergencies." | RES-001 section 2 (text-to-911 VERIFIED) |
 | Official channel | "This is an independent community tool. It is not an official Miami-Dade County service and does not send your report to the County. To request County service, call 311 (or 305-468-5900) or visit miamidade.gov/311. Some cities, such as Miami Beach, have their own channels." | RES-001 section 1 (PARTLY) |
 | Hours | "311 hours: Mon-Fri 7am-7pm, Sat 8am-5pm (may change)" | RES-001 1.2 (PARTLY). Shown only on the About page, with the "last verified" date |
+| Status disclaimer | "Status describes follow-up by community moderators, not by the County. No response time or repair is promised." (Spanish draft: "El estado describe el seguimiento de los moderadores comunitarios, no del Condado. No se promete ningún plazo de respuesta ni reparación.") | REQ-028, AS-10, ui-spec UQ-04. Shown wherever "Open" or "Being followed up" is shown publicly |
+| Demo label | "Prototype with fictional demo data" (Spanish: "Prototipo con datos de demostración ficticios") | REQ-029, ui-spec UQ-09. Footer of every page while running with seed data |
 
 ### 7.4 Business rules
 
@@ -219,7 +222,7 @@ These texts are configuration, not code (STORY-033), and carry a "last verified"
 | BR-02 | Public views never show the reporter's email, photo metadata, the exact location, internal notes, staff identities or the assignee |
 | BR-03 | The public location is the exact location rounded to about 100 m. The same report always shows the same public point |
 | BR-04 | A rejection always has a reason from a fixed list: spam or advertising; emergency (call 911); outside the service area; offensive or abusive; personal or private matter (not a public-space issue); duplicate of another report; cannot be published (unremovable personal data) |
-| BR-05 | A closure (CLOSED) always has a reason: duplicate; referred to the official channel; could not be verified; no longer relevant |
+| BR-05 | A closure (CLOSED) always has a reason: duplicate; please use the official County channel (311); could not be verified; no longer relevant. The official-channel reason is shown publicly as "Closed: please use the official County channel (311)" (Spanish draft: "Cerrado: use el canal oficial del Condado (311)"). It must never be worded as "referred", "forwarded" or "sent" to the County, because the product does not send reports anywhere (REQ-028, D2) |
 | BR-06 | Report statuses and allowed transitions are only those in `project/specs/process.md` |
 | BR-07 | The retention clock starts at the submission date-time. Default 12 months |
 | BR-08 | Reporter-entered text (descriptions, location descriptions) is shown in the language it was written in. It is not machine-translated |
@@ -277,6 +280,14 @@ No question blocks step 3. Each has a working assumption, so design can proceed.
 | OQ-07 | Is MFA needed for staff? | Not in the prototype. Recommended before any real use | security-engineer at step 3 | No |
 | OQ-08 | Should anonymised published reports stay visible indefinitely after retention? | Yes (AS-07). Revisit with counsel | CEO at step 9 | No |
 
+### 10.1 Clarifications applied (PM decisions, 2026-12-06)
+
+| Source | Decision | Changed |
+|---|---|---|
+| ui-spec UQ-01 | The "at most 5 screens" count (G1b, STORY-010 AC6) excludes Home. The screens are: emergency check, what and where, details, review, confirmation | G1, STORY-010 AC6, process.md section 2 |
+| ui-spec UQ-04 | Closure reason "Referred to the official channel" becomes "Closed: please use the official County channel (311)". Public labels "Open" and "Being followed up" carry a status disclaimer (no response time promised) | BR-05, REQ-028, section 7.3, glossary, process.md 1.1, STORY-012 AC7, STORY-013 AC2, STORY-014 AC6, STORY-016 AC6 and AC7, STORY-024 AC7 |
+| ui-spec UQ-09 | Footer demo label on every page while running with seed data, MUST | REQ-029, section 7.3, glossary, STORY-035 AC7 and AC8 |
+
 ## 11. Glossary
 
 | Term | Meaning in this product |
@@ -298,7 +309,7 @@ No question blocks step 3. Each has a working assumption, so design can proceed.
 | **Moderation** | A moderator's review of a SUBMITTED report, ending in approval (publication) or rejection |
 | **Publish / approve** | Making a report public. A report is "published" when its status is APPROVED, IN_PROGRESS, RESOLVED or CLOSED |
 | **Rejection reason** | The fixed-list reason a report was not published (BR-04) |
-| **Closure reason** | The fixed-list reason a published report was closed (BR-05) |
+| **Closure reason** | The fixed-list reason a published report was closed (BR-05). The official-channel reason reads "Closed: please use the official County channel (311)"; it never says the report was referred or sent to the County |
 | **Public note** | A short text a moderator adds to a status change, visible to the public and to the reporter |
 | **Internal note** | A staff-only note on a report. Never public |
 | **Redaction** | A moderator editing the description to remove personal or inappropriate content. The removed text is not kept |
@@ -311,5 +322,7 @@ No question blocks step 3. Each has a working assumption, so design can proceed.
 | **Anonymisation** | Removing personal data (email, photos, exact location) from a report so it no longer relates to an identifiable person |
 | **EXIF** | Metadata embedded in photo files (camera, time, often GPS position). Always removed |
 | **Demo dataset** | The fictional seeded reports and accounts that the prototype starts with |
+| **Demo label** | The footer text "Prototype with fictional demo data" shown on every page while the demo dataset is in use (REQ-029) |
+| **Status disclaimer** | The text shown next to the public labels "Open" and "Being followed up" saying that status is community moderators' follow-up and that no response time or repair is promised (REQ-028) |
 | **Open311** | An open standard for civic issue reports. Not implemented. Its field names may be mirrored (RES-001) |
 | **WCAG 2.2 AA** | The W3C Web Content Accessibility Guidelines, version 2.2, conformance level AA |

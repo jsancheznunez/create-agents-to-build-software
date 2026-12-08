@@ -15,7 +15,7 @@ This file is what the developer builds from. It is stack-neutral: it describes p
 | Id | Decision | Reason |
 |---|---|---|
 | DEC-01 | Server-rendered pages with real links and forms. JavaScript only enhances (map, geolocation, thumbnails and progress, copy button, counters, session warning) | Robustness on low-end phones and for assistive technology, simple stack, REQ-155 |
-| DEC-02 | The category and the location share one step ("What and where") | STORY-010 AC6 needs at most 5 screens after Home. See UQ-01 and UQ-11 |
+| DEC-02 | The category and the location share one step ("What and where") | STORY-010 AC6 needs at most 5 screens. Home is not counted (UQ-01 resolved, PRD section 10). See UQ-11 |
 | DEC-03 | On the Browse map, markers are not in the tab order. The list is the complete keyboard and screen-reader equivalent. The map container is focusable for pan and zoom | Avoids dozens of tab stops. WCAG 2.1.1 is met through the equivalent list |
 | DEC-04 | No modal dialogs, except one: the staff session-timeout warning. Confirmations are separate pages | Simplicity, fewer focus-management risks |
 | DEC-05 | The emergency check answers are three submit buttons of equal weight, not radios plus Continue | One tap, works without JavaScript, no nudging |
@@ -25,6 +25,9 @@ This file is what the developer builds from. It is stack-neutral: it describes p
 | DEC-09 | No dark mode, no custom web fonts, no icon fonts, no third-party CSS or scripts except Leaflet and OSM tiles | $0, privacy, performance. Inline SVG for the few icons |
 | DEC-10 | Staff UI is English only and uses the same components and tokens | AS-09 |
 | DEC-11 | Working product name "Neighborhood Reports" / "Reportes del Vecindario", text wordmark only | UQ-02. No logo and no County asset (STORY-002 AC2) |
+| DEC-12 | The demo label (`footer.demo`) is REQUIRED in the footer of every public and staff page, including error pages, while the seeded demo dataset is in use. It is removed only by turning the demo flag off (the same setting that stops seeding) | REQ-029, PRD 7.3, UQ-09 resolved |
+| DEC-13 | The Browse map uses plain Leaflet markers with no clustering plugin. The server caps the number of markers and the list stays the complete view. The map says when it is capped | UQ-05 resolved (PM decision): no new dependency (M3), $0 |
+| DEC-14 | The status disclaimer (`report.disclaimer`) is shown on Browse, the public report page and Lookup (published result), wherever "Open" or "Being followed up" can appear, and is repeated in status emails | REQ-028, AS-10, PRD 7.3, UQ-04 resolved |
 
 ## 2. Design tokens
 
@@ -157,7 +160,8 @@ Visually hidden until focused, then shown top-left with the primary style. Text 
 | SiteHeader | `<header>` with the wordmark link, `<nav aria-label="Main">` (Report an issue, Look up a report, Browse reports) and the LanguageSwitch. Current page link has `aria-current="page"` and a visible underline |
 | LanguageSwitch | `<nav aria-label="Language">` with two controls: "English" and "Español". The current one has `aria-current="true"` and is bold. Each has `lang` set to its own language so screen readers pronounce it correctly. Targets 44 px. On form pages the controls are submit buttons that carry the field values |
 | IndependenceNotice | `<p>` in a `--color-surface` strip: "Independent community tool - not an official Miami-Dade County service." followed by the link "About". 14 px minimum, never hidden |
-| SiteFooter | Links About, Privacy, Look up a report, then the 911 line and the independence line repeated as plain text |
+| SiteFooter | Links About, Privacy, Look up a report, then the 911 line and the independence line repeated as plain text, then the DemoLabel (below) |
+| DemoLabel | REQUIRED (DEC-12, REQ-029). `<p class="demo-label">` as the last item inside `<footer>` (`contentinfo`) of every public page and every staff page, including 404, 500, sign in and confirm pages. Text `footer.demo`, in the page language (staff: English). 14 px minimum, `--color-text` on `--color-surface` (13.3:1), 1 px dashed `--color-border-control` top border, centred, plain text, no link, no dismiss control, not hidden at any width, wraps at 320 px. Rendered by the shared layout so no page can omit it. Shown while the demo flag is on, not conditional on any one page. Not `role="status"` (static text) |
 
 ### 3.4 Button
 
@@ -320,7 +324,7 @@ English is the source. Spanish is a draft by the design team and must be reviewe
 | official.text | This is an independent community tool. It is not an official Miami-Dade County service and does not send your report to the County. To request County service, call 311 (or 305-468-5900) or visit miamidade.gov/311. Some cities, such as Miami Beach, have their own channels. | Esta es una herramienta comunitaria independiente. No es un servicio oficial del Condado de Miami-Dade y no envía su reporte al Condado. Para solicitar un servicio del Condado, llame al 311 (o al 305-468-5900) o visite miamidade.gov/311. Algunas ciudades, como Miami Beach, tienen sus propios canales. | **S**. Facts PARTLY verified (RES-001, OQ-01). Re-check before outside demos |
 | official.hours | 311 hours: Mon-Fri 7am-7pm, Sat 8am-5pm (may change). Last verified: {date} | Horario del 311: lunes a viernes de 7 a. m. a 7 p. m., sábados de 8 a. m. a 5 p. m. (puede cambiar). Última verificación: {date} | **S** (About only) |
 | official.unverified | Not yet verified | Aún no verificado | |
-| footer.demo (UQ-09, optional) | Prototype with fictional demo data | Prototipo con datos de demostración ficticios | |
+| footer.demo (REQUIRED, REQ-029, PRD 7.3) | Prototype with fictional demo data | Prototipo con datos de demostración ficticios | **S**. On every public and staff page while seed data is in use |
 
 ### 6.2 Emergency check and 911 guidance (STORY-003)
 
@@ -464,11 +468,11 @@ Descriptions (one line each, PRD 7.2) are translated in the seed file by the sam
 | Duplicate | Duplicate of another report | Duplicado de otro reporte |
 | Unpublishable | Cannot be published because it contains personal details that cannot be removed | No se puede publicar porque contiene datos personales que no se pueden quitar |
 | Close: duplicate | Closed: duplicate | Cerrado: duplicado |
-| Close: official channel | Closed: please use the official County channel (311) for this request | Cerrado: use el canal oficial del Condado (311) para esta solicitud |
+| Close: official channel | Closed: please use the official County channel (311) | Cerrado: use el canal oficial del Condado (311) |
 | Close: unverified | Closed: could not be verified | Cerrado: no se pudo verificar |
 | Close: no longer relevant | Closed: no longer relevant | Cerrado: ya no es relevante |
 
-The wording "Closed: please use the official County channel" replaces the process wording "Referred to the official channel", because "referred" could suggest that the product sent the report to the County (REQ-028). See UQ-04.
+The wording "Closed: please use the official County channel" replaces the process wording "Referred to the official channel", because "referred" could suggest that the product sent the report to the County (REQ-028). Accepted by the PM and recorded in PRD section 10 (UQ-04 resolved). The label is used as given, with no suffix.
 
 ### 6.9 Browse and public report (STORY-014 to 016)
 
@@ -479,6 +483,7 @@ The wording "Closed: please use the official County channel" replaces the proces
 | browse.count | {n} reports | {n} reportes |
 | browse.skipmap | Skip the map and go to the list | Omitir el mapa e ir a la lista |
 | browse.map.label | Map of reports. The list below has the same reports. | Mapa de reportes. La lista de abajo tiene los mismos reportes. |
+| browse.map.capped | The map shows the {shown} newest of {total} reports. The list has all of them. | El mapa muestra los {shown} reportes más recientes de {total}. La lista los tiene todos. |
 | browse.map.fail | The map could not be loaded. The list below has all reports. | No se pudo cargar el mapa. La lista de abajo tiene todos los reportes. |
 | browse.empty | No published reports yet. | Aún no hay reportes publicados. |
 | browse.nomatch | No reports match these filters. | Ningún reporte coincide con estos filtros. |
@@ -495,7 +500,18 @@ The wording "Closed: please use the official County channel" replaces the proces
 | report.photos.removed | Photos removed after the retention period. | Fotos eliminadas tras el período de conservación. |
 | report.duplicate | Duplicate of | Duplicado de |
 | report.duplicates | {n} duplicate report(s) linked | {n} reporte(s) duplicado(s) vinculado(s) |
-| report.disclaimer | This site is not an official County service. Status describes follow-up by community moderators. | Este sitio no es un servicio oficial del Condado. El estado describe el seguimiento de los moderadores comunitarios. |
+| report.disclaimer | Status describes follow-up by community moderators, not by the County. No response time or repair is promised. | El estado describe el seguimiento de los moderadores comunitarios, no del Condado. No se promete ningún plazo de respuesta ni reparación. |
+
+`report.disclaimer` is the PRD 7.3 "Status disclaimer", word for word (the Spanish is the PRD draft, needs native review, UQ-03). It is a plain `<p>` in `--text-sm`, `--color-text-muted` (7.5:1), never hidden, never in a tooltip. Where it goes (DEC-14):
+
+| Screen | Position |
+|---|---|
+| PUB-09 Browse | Directly under `browse.intro`, above the filters and the map, so it is read before any chip. Also shown when the list is empty |
+| PUB-10 Public report | Directly under the `h1` and StatusChip block, and kept after the status history |
+| PUB-08 Lookup | Inside the published result panel, directly under the status chip and before the status history. Not needed for "Awaiting review" and "Not published" results |
+| Status emails (6.12) | In the update email body, after the status line |
+
+The earlier sentence "This site is not an official County service" is not part of this string. The independence notice and the official-channel box already say it.
 
 ### 6.10 Privacy and About key lines (STORY-018)
 
@@ -523,14 +539,14 @@ The wording "Closed: please use the official County channel" replaces the proces
 
 ### 6.12 Email templates (STORY-013, SHOULD; sent to the local test mailbox)
 
-Subject and body in the language used to submit. Plain text, no images, no tracking. Never contains a response time, an internal note, a staff name or an exact location.
+Subject and body in the language used to submit. Plain text, no images, no tracking. The update email carries `report.disclaimer` (DEC-14). The text emails have no footer label for demo data unless the architect adds it to the mail template (suggestion: append `footer.demo` as the last line while seed data is in use). Never contains a response time, an internal note, a staff name or an exact location.
 
 | | EN | ES |
 |---|---|---|
 | Confirmation subject | Your report {ref} was received | Su reporte {ref} fue recibido |
 | Confirmation body | Your reference number is {ref}. Check the status: {link}. Your report will be reviewed before it is published. This is an independent community tool. It is not an official Miami-Dade County service and it does not send your report to the County. To request County service, call 311 or visit miamidade.gov/311. In an emergency, call 911. | Su número de referencia es {ref}. Consulte el estado: {link}. Su reporte será revisado antes de publicarse. Esta es una herramienta comunitaria independiente. No es un servicio oficial del Condado de Miami-Dade y no envía su reporte al Condado. Para solicitar un servicio del Condado, llame al 311 o visite miamidade.gov/311. En una emergencia, llame al 911. |
 | Update subject | Update on your report {ref}: {status} | Novedad sobre su reporte {ref}: {status} |
-| Update body | The status of your report is now "{status}". {note} Check the status: {link}. | El estado de su reporte ahora es "{status}". {note} Consulte el estado: {link}. |
+| Update body | The status of your report is now "{status}". {note} {report.disclaimer} Check the status: {link}. | El estado de su reporte ahora es "{status}". {note} {report.disclaimer} Consulte el estado: {link}. |
 | Footer (both) | Stop emails about this report: {unsubscribe link}. This also deletes your email address. | Dejar de recibir correos sobre este reporte: {unsubscribe link}. Esto también elimina su correo electrónico. |
 
 ### 6.13 Staff copy (English only)
@@ -582,7 +598,7 @@ Sign in: "Email or password is incorrect." / "Too many attempts. Try again later
 
 | Screen | Specific checks |
 |---|---|
-| SHELL | Banner is a labelled region, not an alert. "Call 911" link has `tel:911` and visible text. No dismiss control. Language switch controls have `lang` and `aria-current`. Banner height at 320 px at most 88 px |
+| SHELL | `footer.demo` is present in `contentinfo` on every public and staff page (including errors) while seed data is in use, in the page language, with 4.5:1 contrast and wrapping at 320 px. Banner is a labelled region, not an alert. "Call 911" link has `tel:911` and visible text. No dismiss control. Language switch controls have `lang` and `aria-current`. Banner height at 320 px at most 88 px |
 | PUB-01 Home | One primary button. Official-channel text complete. Links to Look up and Browse have distinct text |
 | PUB-02 Check | The three buttons are in one form, keyboard operable, equal weight. No default focus on an answer. Page title says step 1 of 4. Redirect message is announced (info message at top of main) |
 | PUB-03 911 | `h1` receives the reading start. "Call 911" button is large and a real link. There is no path to the form except Go back to the question |
@@ -590,9 +606,9 @@ Sign in: "Email or password is incorrect." / "Too many attempts. Try again later
 | PUB-05 Details | Counter announcements limited. Date field labelled with format hint. Photo errors name the file. Thumbnails have `alt`. Remove buttons have unique names. Progress is text and `<progress>` with a label. Email autocomplete. Privacy link does not lose data (3.3.7) |
 | PUB-06 Review | `dl` structure. Each "Change" link has a unique name. Submit button keeps its accessible name while busy. Honeypot is `aria-hidden`, `tabindex="-1"`, off-screen and unlabeled. No CAPTCHA. Failure alert is focused or first in main |
 | PUB-07 Confirmation | Reference is real text, labelled. Copy gives a status announcement ("Copied"). No time-based redirect. `h1` first |
-| PUB-08 Lookup | Result region gets focus (heading) after submit. Not-found and rate-limit are alerts with text. Chip text present. History is an ordered list |
-| PUB-09 Browse | List is complete and ordered. Skip link to the list. Map container labelled, markers not in tab order (DEC-03) but popups reachable by mouse and touch. Filters in a labelled form. Count is `role="status"`. Pagination in a labelled `nav` with `aria-current="page"`. Map works at 320 px |
-| PUB-10 Public report | Photo `alt` generated. Map has text equivalent (position text). Status history as a list. Duplicate link text is the reference and a clear label. Not-available page returns 404 |
+| PUB-08 Lookup | `report.disclaimer` shown in the published result, after the chip and before the history. Result region gets focus (heading) after submit. Not-found and rate-limit are alerts with text. Chip text present. History is an ordered list |
+| PUB-09 Browse | `report.disclaimer` under the intro. List is complete and ordered. Skip link to the list. When the marker cap applies, `browse.map.capped` is text above the map (DEC-13). Map container labelled, markers not in tab order (DEC-03) but popups reachable by mouse and touch. Filters in a labelled form. Count is `role="status"`. Pagination in a labelled `nav` with `aria-current="page"`. Map works at 320 px |
+| PUB-10 Public report | `report.disclaimer` near the chip and after the history. Photo `alt` generated. Map has text equivalent (position text). Status history as a list. Duplicate link text is the reference and a clear label. Not-available page returns 404 |
 | PUB-11 About | Headings in order. Last-verified dates as text. External links identified by their text |
 | PUB-12 Privacy | Table has caption and header cells with scope. Retention number is dynamic text |
 | PUB-13 Errors | Shell present with the banner. No stack trace. Link home |
@@ -616,7 +632,7 @@ For each screen: tab through the page and check order and focus visibility, oper
 | # | Heuristic | Finding | Result |
 |---|---|---|---|
 | 1 | Visibility of system status | Step labels "Step n of 4", status line for the map point, progress text for uploads, "Sending...", confirmation page, status chips with history | Pass |
-| 2 | Match the real world | Plain words, "reference number", "Look up a report". Status labels avoid internal terms (APPROVED becomes "Open"). Risk: "Open" and "Being followed up" could suggest official action. Mitigation: disclaimer on the public report page and Lookup. See UQ-04 | Pass with note |
+| 2 | Match the real world | Plain words, "reference number", "Look up a report". Status labels avoid internal terms (APPROVED becomes "Open"). Risk: "Open" and "Being followed up" could suggest official action. Mitigation: `report.disclaimer` (PRD 7.3) on Browse, the public report page, Lookup and status emails (DEC-14, UQ-04 resolved). Closure label is neutral | Pass |
 | 3 | User control and freedom | Back at every step, Change links, Cancel with discard confirm, "Go back" from 911 guidance, reversible photo and status actions for staff. Staff cannot edit or delete history by design | Pass |
 | 4 | Consistency and standards | Same components and tokens for public and staff, buttons are verbs, same error pattern everywhere | Pass |
 | 5 | Error prevention | Emergency check before the form, hints on categories, `maxlength`, date max, file type and size checks at the picker, allowed-transitions-only status menu, confirm pages for destructive staff actions, double-submit guard | Pass |
@@ -634,15 +650,15 @@ No WCAG 2.2 AA conflict is known in this design. Risks to verify in test (step 6
 
 | Id | Question or decision needed | Owner | Proposed answer |
 |---|---|---|---|
-| UQ-01 | STORY-010 AC6 says "at most 5 screens from the home page to the confirmation". This design has 5 screens after Home (check, what and where, details, review, confirmation), 6 if Home is counted | business-analyst | Confirm that Home is not counted. Otherwise the review step must merge into Details |
+| UQ-01 | **RESOLVED 2026-12-06** (PM decision, PRD section 10). Home is not counted in the 5 screens (check, what and where, details, review, confirmation) | business-analyst | None. Design unchanged |
 | UQ-02 | Product name and brand. "Neighborhood Reports" / "Reportes del Vecindario" is a working name only. No logo, colour palette or tone of voice was supplied | human (CEO) via PM | Keep the working name and a plain wordmark. Palette is neutral (blue, grey, red for safety) and can be changed through tokens |
 | UQ-03 | Native-speaker review of Spanish copy, especially all items marked S | PM | Before any demo outside the team (AS-13) |
-| UQ-04 | Closure reason "Referred to the official channel" (BR-05, process.md) may imply the product sent the report to the County. Public wording proposed: "Closed: please use the official County channel (311) for this request". Also review the public labels "Open" and "Being followed up" | business-analyst | Adopt the proposed wording and update BR-05 |
-| UQ-05 | Marker clustering (REQ-133) probably needs the Leaflet.markercluster plugin, a library beyond Leaflet itself | software-architect, PM (M3 check) | Decide in ADR. Fallback: server-side grid grouping, or limit markers and rely on the list |
+| UQ-04 | **RESOLVED 2026-12-06** (PM decision, PRD section 10). Neutral closure wording accepted: "Closed: please use the official County channel (311)". Public labels "Open" and "Being followed up" carry the PRD 7.3 status disclaimer (`report.disclaimer`) on Browse, public report, Lookup and status emails | business-analyst | None. Applied in 6.8, 6.9, 6.12 and DEC-14 |
+| UQ-05 | **RESOLVED 2026-12-06** (PM decision). No marker-cluster plugin. The server caps the markers and the list is the complete view (DEC-13, `browse.map.capped`). The cap number is set by the architect and is configurable | software-architect | Choose the cap value (suggest 200). REQ-133 still says "clustered": see change request in 9.4 |
 | UQ-06 | Order of categories shown to reporters. PRD 7.2 is an ordered list with "Other" last. New categories need a position | software-architect, business-analyst | Add a sort-order value, "Other" always last |
 | UQ-07 | The manual "Run retention now" (STORY-034 AC4, MUST) lives on the settings screen, whose other parts (STORY-033) are SHOULD | PM | Build STF-08 with only the retention run if STORY-033 slips |
 | UQ-08 | About page "Contact" has no real contact (no email, no phone). Prototype | PM, human | Show "Contact details are not set in this prototype" |
-| UQ-09 | Story suggestion (not added to scope): a small "Prototype with fictional demo data" label in the footer so demo viewers cannot mistake demo reports for real ones | business-analyst | Add as a COULD story or fold into STORY-018 |
+| UQ-09 | **RESOLVED 2026-12-06** (PM decision, REQ-029 MUST, STORY-035 AC7 and AC8). The demo footer is accepted and required on every public and staff page while seed data is in use (DEC-12, DemoLabel) | business-analyst | None |
 | UQ-10 | Reference format and the identifier of the public report page (same value as the reference, or separate). Design assumes at most 12 characters, grouped by four, no look-alike characters | software-architect | Use a separate public identifier. See DEC-06 |
 | UQ-11 | Combining category and location in one step makes that page long on a phone (about 3 screens of scroll). The alternative is separate steps and a 6-screen flow, which breaks STORY-010 AC6 | business-analyst | Keep combined, re-test in the moderated usability test (G1) |
 | UQ-12 | Draft storage: server-side draft is assumed for "never lose input" and photo upload at step 3. The mechanism (session or token) is the architect's choice. A session cookie is functional, not tracking, but the privacy notice should say so | software-architect, security-engineer | Server-side draft with an opaque cookie, deleted on submit and after 24 hours |
@@ -652,8 +668,8 @@ No WCAG 2.2 AA conflict is known in this design. Risks to verify in test (step 6
 
 | For | Item |
 |---|---|
-| business-analyst | UQ-01 (screen count wording), UQ-04 (BR-05 wording and REQ-028), UQ-09 (demo label story suggestion) |
-| software-architect | UQ-05, UQ-06, UQ-10, UQ-12, plus: `Referrer-Policy: no-referrer` on lookup, the posting of the language switch with the draft, honeypot implementation, one report per submission token |
+| business-analyst | UQ-01, UQ-04 and UQ-09 are resolved and recorded in PRD section 10. CHANGE REQUEST: REQ-133 and STORY-014 wording still say "clustered markers"; align to "capped markers, list is complete" (UQ-05, DEC-13) |
+| software-architect | UQ-05 (choose the marker cap), render `footer.demo` from the shared layout and tie it to the demo flag, optionally add it to emails, UQ-06, UQ-10, UQ-12, plus: `Referrer-Policy: no-referrer` on lookup, the posting of the language switch with the draft, honeypot implementation, one report per submission token |
 | software-developer (later) | Build from tokens (section 2) and components (section 3). Do not add features beyond the stories |
 | qa-tester | Sections 7 and 8 (states and accessibility expectations) and the manual script in 8.3 |
 | documentation-specialist | Screen names and ids PUB-01 to STF-08, flows in `ux-flows.md` |

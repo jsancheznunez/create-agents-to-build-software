@@ -25,11 +25,11 @@ One file holds every story (the PM's delivery format). Each story has a priority
 | STORY-009 | Optionally give an email for updates | SHOULD | G4 | REQ-008 |
 | STORY-010 | Review, submit and get a reference number | MUST | G1, G4 | REQ-009, REQ-028 |
 | STORY-011 | Abuse protection on submission and lookup | MUST | G6 | REQ-010 |
-| STORY-012 | Look up a report's status by reference | MUST | G4 | REQ-011 |
-| STORY-013 | Email updates on status changes | SHOULD | G4 | REQ-008 |
-| STORY-014 | Browse published reports on a map and list | MUST | G4, G6 | REQ-012 |
+| STORY-012 | Look up a report's status by reference | MUST | G4 | REQ-011, REQ-028 |
+| STORY-013 | Email updates on status changes | SHOULD | G4 | REQ-008, REQ-028 |
+| STORY-014 | Browse published reports on a map and list | MUST | G4, G6 | REQ-012, REQ-028 |
 | STORY-015 | Filter published reports | SHOULD | G4 | REQ-012 |
-| STORY-016 | View a published report | MUST | G4, G6 | REQ-012 |
+| STORY-016 | View a published report | MUST | G4, G6 | REQ-012, REQ-028 |
 | STORY-017 | Use the site in English or Spanish | MUST | G5 | REQ-013 |
 | STORY-018 | Privacy notice and About page | MUST | G6 | REQ-014, REQ-002 |
 | STORY-019 | Staff sign-in and sign-out | MUST | G3 | REQ-015 |
@@ -48,7 +48,7 @@ One file holds every story (the PM's delivery format). Each story has a priority
 | STORY-032 | Manage categories | SHOULD | G2, G3 | REQ-004, REQ-023 |
 | STORY-033 | Manage official-channel texts and retention setting | SHOULD | G6 | REQ-023, REQ-024 |
 | STORY-034 | Automatic retention: delete or anonymise personal data | MUST | G6 | REQ-024 |
-| STORY-035 | Seeded demo data and demo accounts | MUST | all | REQ-025 |
+| STORY-035 | Seeded demo data, demo accounts and demo label | MUST | all | REQ-025, REQ-029 |
 | STORY-036 | Search for an address to place the point | COULD | G1, G5 | REQ-027, REQ-005 |
 | STORY-037 | See nearby published reports before submitting | COULD | G3 | REQ-021, REQ-012 |
 | STORY-038 | Export published reports as CSV | COULD | G3 | REQ-026 |
@@ -190,7 +190,7 @@ As a reporter, I want to check my report, send it and get a reference number, so
 - AC3: Given two reports submitted one after the other, when their references are compared, then they are different and not consecutive (REQ-116).
 - AC4 (error): Given the submission fails (for example the server is unavailable), when I submit, then I see "Your report was not sent. Please try again." and everything I entered, including photos, is still on the page.
 - AC5 (edge): Given I double-click or press "Submit report" twice, when the requests are processed, then exactly one report is created.
-- AC6 (G1): Given a first-time user on a phone, when they report with the device location and no photos, then the flow from the home page to the confirmation has at most 5 screens.
+- AC6 (G1): Given a first-time user on a phone, when they report with the device location and no photos, then the flow after the home page has at most 5 screens up to and including the confirmation: emergency check, what and where, details, review, confirmation. The home page is not counted.
 
 ### STORY-011 - Abuse protection on submission and lookup
 - **Priority:** MUST · **Goals:** G6 · **REQs:** REQ-010, REQ-105, REQ-122
@@ -209,7 +209,7 @@ As a moderator, I want automated spam to be blocked before it reaches the queue,
 ## B. Following and viewing reports
 
 ### STORY-012 - Look up a report's status by reference
-- **Priority:** MUST · **Goals:** G4 · **REQs:** REQ-011, REQ-121
+- **Priority:** MUST · **Goals:** G4 · **REQs:** REQ-011, REQ-028, REQ-121
 
 As a reporter, I want to enter my reference number and see what happened, so that I know whether my report was published and followed up.
 
@@ -220,22 +220,23 @@ As a reporter, I want to enter my reference number and see what happened, so tha
 - AC4 (error): Given an unknown or malformed reference, when I look it up, then I see "We could not find a report with this reference. Check it and try again." and nothing else.
 - AC5 (edge): Given a reference typed in lower case or with extra spaces or dashes, when I look it up, then it is matched as if typed exactly.
 - AC6 (edge): Given a report deleted by retention (STORY-034), when its reference is looked up, then the "could not find" message of AC4 is shown.
+- AC7 (REQ-028): Given a report whose public status is "Open" or "Being followed up", when I look it up, then the result shows the status disclaimer (PRD 7.3) in the selected language: status describes follow-up by community moderators, not by the County, and no response time or repair is promised.
 
 ### STORY-013 - Email updates on status changes
-- **Priority:** SHOULD · **Goals:** G4 · **REQs:** REQ-008, REQ-127, REQ-152, REQ-140 · **Ships with:** STORY-009
+- **Priority:** SHOULD · **Goals:** G4 · **REQs:** REQ-008, REQ-028, REQ-127, REQ-152, REQ-140 · **Ships with:** STORY-009
 
 As a reporter who left an email, I want to be told when my report changes, so that I don't have to keep checking.
 
 **Acceptance criteria**
 - AC1: Given a report submitted with an email, when it is submitted, then one confirmation email is delivered (to the local test mailbox, AS-08) with the reference number, the lookup link and the official-channel text, in the language used to submit.
-- AC2: Given a report with an email, when its status changes (any transition in process.md 1.2), then one email is sent with the new public status label and the public note, if any.
+- AC2: Given a report with an email, when its status changes (any transition in process.md 1.2), then one email is sent with the new public status label and the public note, if any; when the label is "Open" or "Being followed up", the email also contains the status disclaimer (PRD 7.3, REQ-028).
 - AC3: Given any email, when I open it, then it contains an unsubscribe link; when I follow it, then no further emails are sent for that report and the stored email is deleted.
 - AC4 (negative): Given a report without an email, when its status changes, then no email is sent.
 - AC5 (privacy): Given any email, when it is read, then it contains no internal note, staff name or exact location.
 - AC6 (error): Given the mail service is unavailable, when an email cannot be sent, then the status change still succeeds and the failure is logged without the email address.
 
 ### STORY-014 - Browse published reports on a map and list
-- **Priority:** MUST · **Goals:** G4, G6 · **REQs:** REQ-012, REQ-121, REQ-123, REQ-133, REQ-153
+- **Priority:** MUST · **Goals:** G4, G6 · **REQs:** REQ-012, REQ-028, REQ-121, REQ-123, REQ-133, REQ-153
 
 As a viewer, I want to see published reports near me, so that I know what has been reported already.
 
@@ -245,6 +246,7 @@ As a viewer, I want to see published reports near me, so that I know what has be
 - AC3 (privacy): Given a published report, when its marker and any public data response are inspected, then the coordinates are the rounded public location (REQ-123), never the exact location, and no email or staff data appears.
 - AC4 (accessibility): Given I cannot use the map, when I use the list, then I can reach every report that the map shows.
 - AC5 (edge): Given no published reports, when I open "Browse reports", then I see "No published reports yet." and the map still shows the county.
+- AC6 (REQ-028): Given the list shows at least one report labelled "Open" or "Being followed up", when the page loads, then the status disclaimer (PRD 7.3) is shown once on the page in the selected language.
 
 ### STORY-015 - Filter published reports
 - **Priority:** SHOULD · **Goals:** G4 · **REQs:** REQ-012
@@ -258,7 +260,7 @@ As a viewer, I want to filter reports, so that I can find the ones I care about.
 - AC4: Given I applied filters, when I copy the page address and open it elsewhere, then the same filters are applied.
 
 ### STORY-016 - View a published report
-- **Priority:** MUST · **Goals:** G4, G6 · **REQs:** REQ-012, REQ-121, REQ-123
+- **Priority:** MUST · **Goals:** G4, G6 · **REQs:** REQ-012, REQ-028, REQ-121, REQ-123
 
 As a viewer, I want to open a report and see its details and progress, so that I understand what was reported and what happened.
 
@@ -268,6 +270,8 @@ As a viewer, I want to open a report and see its details and progress, so that I
 - AC3 (edge): Given a report closed as a duplicate, when I open it, then I see "Duplicate of" with a link to the original report.
 - AC4 (error): Given the address of a SUBMITTED, REJECTED or non-existent report, when I open it, then I see "This report is not available." with no other detail.
 - AC5 (edge): Given a report anonymised by retention, when I open it, then the page shows no photos and a note "Photos removed after the retention period."
+- AC6 (REQ-028): Given a report whose public status is "Open" or "Being followed up", when I open its page, then the status disclaimer (PRD 7.3) is shown next to the status in the selected language.
+- AC7 (edge, BR-05): Given a report closed with the official-channel reason, when I open its page, then the status reads "Closed: please use the official County channel (311)" and the page contains no wording such as "referred", "forwarded" or "sent to the County".
 
 ### STORY-017 - Use the site in English or Spanish
 - **Priority:** MUST · **Goals:** G5 · **REQs:** REQ-013, REQ-140, REQ-142, REQ-143
@@ -370,6 +374,7 @@ As a moderator, I want to move a published report through its statuses with an o
 - AC4: Given I add a public note of up to 500 characters, when I save the change, then the note appears with that status in the public history; a reminder "Do not include personal details or promise dates" is shown next to the note field.
 - AC5 (validation): Given a public note longer than 500 characters, when I type, then input stops at 500.
 - AC6 (negative): Given any status, when I look for a transition not in process.md 1.2 (for example SUBMITTED to RESOLVED), then it is not offered, and a direct attempt is refused with "This status change is not allowed."
+- AC7: Given I choose CLOSED, when the closure reasons are listed, then they are exactly the BR-05 list (duplicate; please use the official County channel (311); could not be verified; no longer relevant), and choosing the official-channel reason shows the report publicly as "Closed: please use the official County channel (311)".
 
 ### STORY-025 - Report history (audit trail)
 - **Priority:** MUST · **Goals:** G3 · **REQs:** REQ-019, REQ-118
@@ -486,8 +491,8 @@ As the operator, I want personal data removed automatically after the retention 
 - AC5 (edge): Given the run is started twice, when it finishes, then the result is the same as running it once.
 - AC6 (edge): Given an anonymised report is linked as a duplicate original, when its duplicates are viewed, then the link still works.
 
-### STORY-035 - Seeded demo data and demo accounts
-- **Priority:** MUST · **Goals:** all · **REQs:** REQ-025, REQ-117, REQ-150
+### STORY-035 - Seeded demo data, demo accounts and demo label
+- **Priority:** MUST · **Goals:** all · **REQs:** REQ-025, REQ-029, REQ-117, REQ-150
 
 As the CEO reviewing the prototype, I want it to start with realistic demo data, so that I can see every feature without typing reports first.
 
@@ -498,6 +503,8 @@ As the CEO reviewing the prototype, I want it to start with realistic demo data,
 - AC4: Given the demo is reset with the documented command, when it restarts, then the data returns to the seeded state.
 - AC5 (edge): Given seeded reports with back-dated submission dates, when the dataset is built, then at least 2 reports are older than 12 months so the retention run can be demonstrated.
 - AC6: Given seeded reports with photos, when they are inspected, then the photos are openly licensed or generated, and contain no metadata.
+- AC7 (REQ-029): Given the prototype runs with the seeded demo dataset, when any public or staff page loads, then its footer shows "Prototype with fictional demo data" (Spanish: "Prototipo con datos de demostración ficticios") in the page's language; staff pages, which are English-only (AS-09), show the English text.
+- AC8 (edge): Given a page at 320 px width, or an error page (for example "This report is not available."), when it loads with seed data, then the demo label is still shown as text in the footer and has no dismiss control.
 
 ---
 
