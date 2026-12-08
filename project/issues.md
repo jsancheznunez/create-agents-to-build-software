@@ -47,3 +47,10 @@
 - Status: OPEN (accepted for prototype)
 - Problem: miamidade.gov returned 403 to the research tool; 311 number, hours and app name rest on secondary sources.
 - Proposed solution: keep the 311/911 texts configurable; a human checks the official page before any demo outside the team. Listed in the final report.
+
+### ISS-006 - `uv` cannot be run in the build sandbox (opened 2026-12-08)
+- Status: MITIGATED (deviation)
+- Raised by: software-developer (TASK-001A BLOCKED)   Owner: project-manager
+- Problem: ADR-015 / ops review issue 14 pin Python 3.12 via uv. The sandbox denies `uv`; the host has Python 3.13.
+- Options: 1. Allow uv (not possible here). 2. A pip virtualenv on host Python 3.13 outside the repo (/tmp/claude-0/s/798752103250/venv) with Django 5.2.x, pinned by a `requirements.lock` generated with pip freeze; `requires-python >=3.12`. 3. Skip tests (rejected).
+- Resolution: option 2. Tests run on Python 3.13, not 3.12; uv.lock is not produced. Docker image should still use 3.12, which stays unverified. Reported in the final report.
