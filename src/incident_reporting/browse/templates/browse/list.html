@@ -1,0 +1,52 @@
+{% extends "core/base.html" %}
+{% load i18n static l10n %}
+{% block title %}{% translate 'Browse reported issues' context 'browse.h1' %} - {% translate 'Neighborhood Reports' context 'shell.name' %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'core/vendor/leaflet-1.9.4/leaflet.css' %}">
+<link rel="stylesheet" href="{% static 'browse/browse.css' %}">{% endblock %}
+{% block content %}
+<h1>{% translate 'Browse reported issues' context 'browse.h1' %}</h1>
+<p>{% translate 'Only reports that a moderator has approved. Locations are approximate (about 100 m).' context 'browse.intro' %}</p>
+{% if page.any_disclaimer %}{% translate 'Status describes follow-up by community moderators, not by the County. No response time or repair is promised.' context 'report.disclaimer' as disclaimer_text %}{% include "core/components/disclaimer.html" with text=disclaimer_text %}{% endif %}
+{% include "browse/_filters.html" %}
+<p id="report-count" role="status">{% blocktranslate with n=page.total context 'browse.count' %}{{ n }} reports{% endblocktranslate %}</p>
+<div class="browse">
+<section class="browse__map" aria-label="{% translate 'Map of reports. The list below has the same reports.' context 'browse.map.label' %}">
+<p><a href="#report-list">{% translate 'Skip the map and go to the list' context 'browse.skipmap' %}</a></p>
+{% if map_capped %}<p class="map-note">{% blocktranslate with shown=marker_cap total=page.total context 'browse.map.capped' %}The map shows the {{ shown }} newest of {{ total }} reports. The list has all of them.{% endblocktranslate %}</p>{% endif %}
+<div class="map" id="browse-map" role="region" tabindex="0"
+ aria-label="{% translate 'Map of reports. The list below has the same reports.' context 'browse.map.label' %}"
+ data-api-url="{% url 'browse:map_points' %}" data-api-query="{{ api_query }}"
+ data-tile-url="{{ map_config.tile_url }}" data-attribution="{{ map_config.attribution }}"
+ data-center="[{{ map_config.center.0|unlocalize }}, {{ map_config.center.1|unlocalize }}]" data-zoom="{{ map_config.zoom|unlocalize }}"
+ data-text-view="{% translate 'View report' context 'browse.map.view' %}"
+ data-text-fail="{% translate 'The map could not be loaded. The list below has all reports.' context 'browse.map.fail' %}"></div>
+<p class="map-message" data-role="map-message" role="status">{% translate 'Loading map...' context 'browse.map.loading' %}</p>
+</section>
+<section class="browse__list" aria-labelledby="list-h">
+<h2 id="list-h" class="visually-hidden">{% translate 'Reports' context 'browse.list.h' %}</h2>
+{% if page.items %}
+<ol id="report-list" class="report-list">
+{% for item in page.items %}<li class="report-card">
+<h3><a href="{% url 'browse:report' public_id=item.public_id %}">{{ item.category }}</a> {% include "core/components/status_chip.html" with status=item.status label=item.label %}</h3>
+<p>{{ item.excerpt }}</p>
+<p class="report-card__date">{% blocktranslate with date=item.submitted_at|date:"DATE_FORMAT" context 'browse.submitted' %}Submitted {{ date }}{% endblocktranslate %}</p>
+</li>
+{% endfor %}</ol>
+{% if page.pages > 1 %}<nav aria-label="{% translate 'Pages' context 'pager.label' %}" class="pagination">
+{% if previous_page %}<a href="?{{ base_query }}page={{ previous_page }}">{% translate 'Previous' context 'pager.prev' %}</a>{% endif %}
+<span>{% blocktranslate with n=page.page total=page.pages context 'pager.of' %}Page {{ n }} of {{ total }}{% endblocktranslate %}</span>
+{% if next_page %}<a href="?{{ base_query }}page={{ next_page }}">{% translate 'Next' context 'pager.next' %}</a>{% endif %}
+</nav>{% endif %}
+{% elif filtered %}
+<p id="report-list">{% translate 'No reports match these filters.' context 'browse.nomatch' %} <a href="{% url 'browse:list' %}">{% translate 'Clear filters' context 'browse.clear' %}</a></p>
+{% else %}
+<p id="report-list">{% translate 'No published reports yet.' context 'browse.empty' %}</p>
+{% endif %}
+</section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'core/vendor/leaflet-1.9.4/leaflet.js' %}"></script>
+<script src="{% static 'core/js/map-base.js' %}"></script>
+<script src="{% static 'browse/browse-map.js' %}"></script>
+{% endblock %}

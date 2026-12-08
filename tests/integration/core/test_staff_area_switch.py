@@ -40,7 +40,13 @@ def test_the_404_for_a_disabled_staff_area_is_the_normal_not_found_page(settings
 @pytest.mark.parametrize("route", PUBLIC_ROUTES, ids=[r.view_name for r in PUBLIC_ROUTES])
 def test_public_routes_are_unaffected_by_the_switch(route: RouteInfo, settings: Any) -> None:
     settings.STAFF_AREA_ENABLED = False
-    assert Client().get(route.path).status_code != 404
+    response = Client().get(route.path)
+    if route.view_name == "browse:report":
+        # The sample id is no report, so the page's own 404 ("report.na") is the right answer,
+        # not the switch's generic "Page not found."
+        assert b"This report is not available." in response.content
+        return
+    assert response.status_code != 404
 
 
 def test_the_sign_in_route_is_reachable_when_the_area_is_enabled(settings: Any) -> None:

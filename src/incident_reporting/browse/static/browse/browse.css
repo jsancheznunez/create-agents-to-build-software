@@ -1,0 +1,102 @@
+/* Browse list and public report page (WP-009). Tokens and components: core/css/app.css. */
+.browse {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.browse__map .map {
+  height: 320px;
+}
+
+.map-note,
+.map-message {
+  margin-block: 0.5rem;
+}
+
+.map-message[hidden] {
+  display: none;
+}
+
+.report-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.report-card {
+  padding-block: 1rem;
+  border-bottom: 1px solid currentColor;
+}
+
+.report-card h3 {
+  margin: 0 0 0.25rem;
+}
+
+.report-card__date {
+  margin: 0;
+}
+
+.report-page {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.map--small {
+  height: 240px;
+}
+
+.detail-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+
+.detail-list dt {
+  font-weight: 600;
+}
+
+.detail-list dd {
+  margin: 0;
+}
+
+.preserve-lines {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.report-photo {
+  margin: 0 0 1rem;
+}
+
+.report-photo__image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+@media (min-width: 768px) {
+  .report-page {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1024px) {
+  .browse {
+    grid-template-columns: 2fr 3fr;
+    align-items: start;
+  }
+
+  .browse__map {
+    order: 2;
+    position: sticky;
+    top: 1rem;
+  }
+
+  .browse__map .map {
+    height: 70vh;
+  }
+
+  .browse__list {
+    order: 1;
+  }
+}

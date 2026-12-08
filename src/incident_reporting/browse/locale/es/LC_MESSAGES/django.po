@@ -1,0 +1,126 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: incident-reporting\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Browse and the public report page (ui-spec 6.9, wireframes PUB-09 and PUB-10).
+# Draft by the design team: needs native-speaker review before any demo outside the team (UQ-03).
+# Keys without a ui-spec row are NEW and need the designer's confirmation: browse.map.loading,
+# browse.map.view, browse.list.h, browse.submitted, report.submitted, report.noticed,
+# report.location, report.desc.h, report.loc.h, report.photos.h, report.history.h, report.note.
+
+msgctxt "browse.h1"
+msgid "Browse reported issues"
+msgstr "Ver problemas reportados"
+
+msgctxt "browse.intro"
+msgid "Only reports that a moderator has approved. Locations are approximate (about 100 m)."
+msgstr "Solo reportes aprobados por un moderador. Las ubicaciones son aproximadas (unos 100 m)."
+
+msgctxt "browse.count"
+msgid "%(n)s reports"
+msgstr "%(n)s reportes"
+
+msgctxt "browse.skipmap"
+msgid "Skip the map and go to the list"
+msgstr "Omitir el mapa e ir a la lista"
+
+msgctxt "browse.map.label"
+msgid "Map of reports. The list below has the same reports."
+msgstr "Mapa de reportes. La lista de abajo tiene los mismos reportes."
+
+msgctxt "browse.map.capped"
+msgid "The map shows the %(shown)s newest of %(total)s reports. The list has all of them."
+msgstr "El mapa muestra los %(shown)s reportes más recientes de %(total)s. La lista los tiene todos."
+
+msgctxt "browse.map.fail"
+msgid "The map could not be loaded. The list below has all reports."
+msgstr "No se pudo cargar el mapa. La lista de abajo tiene todos los reportes."
+
+msgctxt "browse.map.loading"
+msgid "Loading map..."
+msgstr "Cargando el mapa..."
+
+msgctxt "browse.map.view"
+msgid "View report"
+msgstr "Ver reporte"
+
+msgctxt "browse.list.h"
+msgid "Reports"
+msgstr "Reportes"
+
+msgctxt "browse.empty"
+msgid "No published reports yet."
+msgstr "Aún no hay reportes publicados."
+
+msgctxt "browse.nomatch"
+msgid "No reports match these filters."
+msgstr "Ningún reporte coincide con estos filtros."
+
+msgctxt "browse.clear"
+msgid "Clear filters"
+msgstr "Borrar filtros"
+
+msgctxt "browse.submitted"
+msgid "Submitted %(date)s"
+msgstr "Enviado el %(date)s"
+
+msgctxt "report.na"
+msgid "This report is not available."
+msgstr "Este reporte no está disponible."
+
+msgctxt "report.back"
+msgid "Back to all reports"
+msgstr "Volver a todos los reportes"
+
+msgctxt "report.submitted"
+msgid "Submitted"
+msgstr "Enviado"
+
+msgctxt "report.noticed"
+msgid "Noticed on"
+msgstr "Observado el"
+
+msgctxt "report.location"
+msgid "Location"
+msgstr "Ubicación"
+
+msgctxt "report.desc.h"
+msgid "Description"
+msgstr "Descripción"
+
+msgctxt "report.loc.h"
+msgid "Approximate location"
+msgstr "Ubicación aproximada"
+
+msgctxt "report.loc.approx"
+msgid "Approximate location, rounded to about 100 m"
+msgstr "Ubicación aproximada, redondeada a unos 100 m"
+
+msgctxt "report.photos.h"
+msgid "Photos"
+msgstr "Fotos"
+
+msgctxt "report.photo.alt"
+msgid "Photo %(n)s of %(m)s for %(category)s report"
+msgstr "Foto %(n)s de %(m)s del reporte de %(category)s"
+
+msgctxt "report.photos.removed"
+msgid "Photos removed after the retention period."
+msgstr "Fotos eliminadas tras el período de conservación."
+
+msgctxt "report.duplicates"
+msgid "%(n)s duplicate report(s) linked"
+msgstr "%(n)s reporte(s) duplicado(s) vinculado(s)"
+
+msgctxt "report.history.h"
+msgid "Status history"
+msgstr "Historial de estado"
+
+msgctxt "report.note"
+msgid "Note: %(text)s"
+msgstr "Nota: %(text)s"

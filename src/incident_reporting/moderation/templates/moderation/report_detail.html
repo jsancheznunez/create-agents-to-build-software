@@ -1,0 +1,49 @@
+{% extends "core/base_staff.html" %}
+{% load static %}
+{% block title %}{% if errors or approve_form.errors or reject_form.errors %}Error: {% endif %}Report {{ report.reference }} - Neighborhood Reports{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'moderation/moderation.css' %}">{% endblock %}
+{% block content %}
+<p><a href="{% url 'moderation:queue' %}">Back to queue</a></p>
+{% if errors or approve_form.errors or reject_form.errors %}<div class="error-summary" role="alert" tabindex="-1" data-focus-on-load>
+<h2>There is a problem</h2>
+<ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}
+{% for field, field_errors in approve_form.errors.items %}{% for error in field_errors %}<li>{{ error }}</li>{% endfor %}{% endfor %}
+{% for field, field_errors in reject_form.errors.items %}{% for error in field_errors %}<li>{% if field == "reason" %}<a href="#id_reason_0">{{ error }}</a>{% elif field == "duplicate_reference" %}<a href="#id_duplicate_reference">{{ error }}</a>{% else %}{{ error }}{% endif %}</li>{% endfor %}{% endfor %}</ul>
+</div>{% endif %}
+<h1>Report {{ report.reference }} {% include "core/components/status_chip.html" with status=report.status label=report.status_label %}</h1>
+<p>Assigned: {{ report.assignee_name|default:"Unassigned" }}</p>
+{% if is_submitted and missing_map_point %}<div class="alert alert--warning" role="status">Needs a map point before it can be published.</div>{% endif %}
+{% if is_submitted and undecided_photos %}<div class="alert alert--warning" role="status">Approve or hide every photo before publishing.</div>{% endif %}
+<nav aria-label="On this page"><ul class="inline-list"><li><a href="#report">Report</a></li><li><a href="#photos">Photos</a></li><li><a href="#actions">Actions</a></li><li><a href="#history">History</a></li></ul></nav>
+
+<section aria-labelledby="report"><h2 id="report">Report</h2>
+<dl class="detail-list">
+<dt>Category</dt><dd>{{ report.category }}</dd>
+<dt>Submitted</dt><dd><time datetime="{{ report.submitted_at|date:'c' }}">{{ report.submitted_at|date:"DATETIME_FORMAT" }} ET</time> (Reporter)</dd>
+{% if report.noticed_on %}<dt>Noticed on</dt><dd>{{ report.noticed_on|date:"DATE_FORMAT" }}</dd>{% endif %}
+<dt>Email</dt><dd>{% if report.masked_email %}Provided ({{ report.masked_email }}){% else %}Not provided{% endif %}</dd>
+<dt>Language</dt><dd>{{ report.language }}</dd>
+{% if report.rejection_label %}<dt>Reason for rejection</dt><dd>{{ report.rejection_label }}</dd>{% endif %}
+{% if report.duplicate_of_id %}<dt>Duplicate of</dt><dd><a href="{% url 'moderation:report' id=report.duplicate_of_id %}">{{ report.duplicate_of_reference }}</a></dd>{% endif %}
+</dl>
+{% if report.anonymised %}<p class="alert alert--info">This report was anonymised by the retention job. Personal data was removed.</p>{% endif %}
+<h3>Description</h3>
+<p class="preserve-lines">{{ report.description }}</p>
+<h3>Exact location</h3>
+{% if report.has_map_point %}<p>Point: {{ report.lat }}, {{ report.lng }}</p>{% else %}<p>No map point.</p>{% endif %}
+{% if report.location_text %}<p>Location description: {{ report.location_text }}</p>{% endif %}
+{% include "moderation/_panel_edit.html" %}
+</section>
+
+{% include "moderation/_photos.html" %}
+
+<section aria-labelledby="actions"><h2 id="actions">Actions</h2>
+{% include "moderation/_decision_panel.html" %}
+{% include "moderation/_panel_status.html" %}
+{% include "moderation/_panel_teamwork.html" %}
+</section>
+
+<section aria-labelledby="history"><h2 id="history">History</h2>
+{% include "moderation/_history.html" %}
+</section>
+{% endblock %}

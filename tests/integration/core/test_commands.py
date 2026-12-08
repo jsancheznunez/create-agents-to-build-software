@@ -47,11 +47,14 @@ def test_seed_demo_stub_exits_zero_and_says_it_is_not_built() -> None:
     assert "not built yet" in run("seed_demo", "--if-empty")
 
 
-def test_run_retention_stub_exits_zero_and_says_it_is_not_built() -> None:
-    assert "not built yet" in run("run_retention")
+@pytest.mark.django_db
+def test_run_retention_prints_a_json_summary_and_exits_zero() -> None:
+    output = run("run_retention")
+    assert '"skipped": false' in output
 
 
-def test_run_worker_stub_touches_the_heartbeat_file() -> None:
+@pytest.mark.django_db
+def test_run_worker_touches_the_heartbeat_file() -> None:
     path = heartbeat_path()
     path.unlink(missing_ok=True)
     run("run_worker", "--once")

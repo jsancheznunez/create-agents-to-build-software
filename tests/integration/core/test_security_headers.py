@@ -89,6 +89,7 @@ def test_sr033_public_photos_use_no_cache_and_a_same_origin_policy(client: Clien
     assert response["Cross-Origin-Resource-Policy"] == "same-origin"
 
 
+@pytest.mark.django_db
 def test_sr033_the_map_points_api_uses_no_cache(client: Client) -> None:
     assert client.get("/api/v1/public/map-points")["Cache-Control"] == "no-cache"
 

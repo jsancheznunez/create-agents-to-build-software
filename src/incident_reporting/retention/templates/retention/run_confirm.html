@@ -1,0 +1,9 @@
+{% extends "core/base_staff.html" %}
+{% block title %}{% if error %}Error: {% endif %}Run retention now - Neighborhood Reports{% endblock %}
+{% block content %}
+{% if error %}<div class="error-summary" role="alert" tabindex="-1" data-focus-on-load><h2>There is a problem</h2><p>{{ error }}</p></div>{% endif %}
+<h1>Run the retention job now?</h1>
+<p>Personal data older than {{ months }} months will be deleted. This cannot be undone.</p>
+<p>This run would anonymise {{ would_anonymise }} reports and delete {{ would_delete }} reports.</p>
+<form method="post" action="{% url 'retention:run' %}">{% csrf_token %}<input type="hidden" name="confirm" value="yes"><button type="submit" class="btn btn--danger" data-busy-label="Running...">Run retention</button> <a href="{% url 'retention:settings' %}">Cancel</a></form>
+{% endblock %}

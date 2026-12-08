@@ -1,0 +1,24 @@
+{% extends "core/base_staff.html" %}
+{% block title %}Review queue - Neighborhood Reports{% endblock %}
+{% block content %}
+<h1>Queue <span class="queue-count">({{ total }} waiting)</span></h1>
+{% include "moderation/_queue_counts.html" %}
+{% if page.object_list %}
+<div role="region" aria-label="Reports waiting for review, oldest first" tabindex="0" class="table-scroll">
+<table class="data-table"><caption>Reports waiting for review, oldest first</caption>
+<thead><tr><th scope="col">Reference</th><th scope="col">Category</th><th scope="col">Submitted</th><th scope="col">Age</th><th scope="col">Photos</th></tr></thead>
+<tbody>
+{% for row in page.object_list %}<tr>
+<td><a href="{% url 'moderation:report' id=row.id %}">{{ row.reference }}</a></td>
+<td>{{ row.category }}</td>
+<td><time datetime="{{ row.submitted_at|date:'c' }}">{{ row.submitted_at|date:"DATETIME_FORMAT" }} ET</time></td>
+<td>{% if row.age_days == 0 %}Today{% else %}{{ row.age_days }} day{{ row.age_days|pluralize }}{% endif %}</td>
+<td>{{ row.photo_count }}</td>
+</tr>
+{% endfor %}</tbody>
+</table></div>
+{% if page.paginator.num_pages > 1 %}{% include "core/components/pagination.html" with page=page base_query="" %}{% endif %}
+{% else %}
+<p>No reports waiting for review.</p>
+{% endif %}
+{% endblock %}

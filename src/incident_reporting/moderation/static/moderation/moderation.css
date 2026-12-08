@@ -1,0 +1,53 @@
+/* Staff review pages (WP-012). Tokens and components come from core/css/app.css. */
+.queue-count {
+  font-weight: normal;
+}
+
+.inline-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.detail-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+
+.detail-list dt {
+  font-weight: 600;
+}
+
+.detail-list dd {
+  margin: 0;
+}
+
+.preserve-lines {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.staff-photo {
+  margin: 1rem 0;
+}
+
+.staff-photo__image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.inline-form {
+  display: inline-block;
+  margin-inline-end: 0.5rem;
+}
+
+.action-form {
+  margin-block: 1.5rem;
+  padding: 1rem;
+  border: 1px solid currentColor;
+  max-width: 40rem;
+}

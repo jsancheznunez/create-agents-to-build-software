@@ -1,0 +1,52 @@
+{% extends "core/base.html" %}
+{% load i18n static l10n %}
+{% block title %}{% if report %}{{ report.category }}{% else %}{% translate 'This report is not available.' context 'report.na' %}{% endif %} - {% translate 'Neighborhood Reports' context 'shell.name' %}{% endblock %}
+{% block head %}{% if report %}<link rel="stylesheet" href="{% static 'core/vendor/leaflet-1.9.4/leaflet.css' %}">{% endif %}
+<link rel="stylesheet" href="{% static 'browse/browse.css' %}">{% endblock %}
+{% block content %}
+<p><a href="{% url 'browse:list' %}">{% translate 'Back to all reports' context 'report.back' %}</a></p>
+{% if not report %}
+<h1>{% translate 'This report is not available.' context 'report.na' %}</h1>
+{% else %}
+{% translate 'Status describes follow-up by community moderators, not by the County. No response time or repair is promised.' context 'report.disclaimer' as disclaimer_text %}
+<h1>{{ report.category }} {% include "core/components/status_chip.html" with status=report.status label=report.label %}</h1>
+{% if report.shows_disclaimer %}{% include "core/components/disclaimer.html" with text=disclaimer_text %}{% endif %}
+<div class="report-page">
+<div class="report-page__text">
+<dl class="detail-list">
+<dt>{% translate 'Submitted' context 'report.submitted' %}</dt><dd>{{ report.submitted_at|date:"DATE_FORMAT" }}</dd>
+{% if report.noticed_on %}<dt>{% translate 'Noticed on' context 'report.noticed' %}</dt><dd>{{ report.noticed_on|date:"DATE_FORMAT" }}</dd>{% endif %}
+{% if report.location_text %}<dt>{% translate 'Location' context 'report.location' %}</dt><dd>{{ report.location_text }}</dd>{% endif %}
+</dl>
+<h2>{% translate 'Description' context 'report.desc.h' %}</h2>
+<p class="preserve-lines">{{ report.description }}</p>
+{% if report.duplicate_of %}<p>{% translate 'Duplicate of' context 'report.duplicate' %} <a href="{% url 'browse:report' public_id=report.duplicate_of.public_id %}">{{ report.duplicate_of.label }}</a></p>{% endif %}
+{% if report.duplicates_count %}<p>{% blocktranslate with n=report.duplicates_count context 'report.duplicates' %}{{ n }} duplicate report(s) linked{% endblocktranslate %}</p>{% endif %}
+</div>
+<div class="report-page__side">
+<h2>{% translate 'Approximate location' context 'report.loc.h' %}</h2>
+<div class="map map--small" id="report-map" role="region" tabindex="0"
+ aria-label="{% translate 'Approximate location' context 'report.loc.h' %}"
+ data-lat="{{ report.public_lat|unlocalize }}" data-lng="{{ report.public_lng|unlocalize }}"
+ data-tile-url="{{ map_config.tile_url }}" data-attribution="{{ map_config.attribution }}"></div>
+<p class="map-message" data-role="map-message">{% translate 'Loading map...' context 'browse.map.loading' %}</p>
+<p>{% translate 'Approximate location, rounded to about 100 m' context 'report.loc.approx' %}: {{ report.public_lat|unlocalize }}, {{ report.public_lng|unlocalize }}</p>
+{% if photos %}<h2>{% translate 'Photos' context 'report.photos.h' %}</h2>
+{% for photo in photos %}<figure class="report-photo">
+<img src="{% url 'photos:public' photo_public_id=photo.public_id %}" width="{{ photo.width|unlocalize }}" height="{{ photo.height|unlocalize }}" class="report-photo__image" alt="{% blocktranslate with n=forloop.counter m=photo_total category=report.category context 'report.photo.alt' %}Photo {{ n }} of {{ m }} for {{ category }} report{% endblocktranslate %}">
+</figure>
+{% endfor %}{% endif %}
+{% if report.anonymised %}<p>{% translate 'Photos removed after the retention period.' context 'report.photos.removed' %}</p>{% endif %}
+</div>
+</div>
+<h2>{% translate 'Status history' context 'report.history.h' %}</h2>
+{% if report.history %}<ol class="history-list">{% for entry in report.history %}<li><time datetime="{{ entry.occurred_at|date:'c' }}">{{ entry.occurred_at|date:"DATE_FORMAT" }}</time> - {{ entry.label }}{% if entry.public_note %}. {% blocktranslate with text=entry.public_note context 'report.note' %}Note: {{ text }}{% endblocktranslate %}{% endif %}</li>
+{% endfor %}</ol>{% endif %}
+{% if report.shows_disclaimer %}{% include "core/components/disclaimer.html" with text=disclaimer_text %}{% endif %}
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if report %}
+<script src="{% static 'core/vendor/leaflet-1.9.4/leaflet.js' %}"></script>
+<script src="{% static 'core/js/map-base.js' %}"></script>
+<script src="{% static 'browse/report-map.js' %}"></script>
+{% endif %}{% endblock %}

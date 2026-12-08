@@ -1,0 +1,13 @@
+<section aria-labelledby="photos"><h2 id="photos">Photos ({{ photo_total }})</h2>
+{% if not photos %}<p>No photos.</p>{% endif %}
+{% for photo in photos %}<figure class="staff-photo">
+<img src="{% url 'photos:staff' photo_id=photo.id %}" alt="Photo {{ photo.position }} of {{ photo_total }} uploaded for this report" class="staff-photo__image">
+<figcaption>Photo {{ photo.position }}: <strong>{{ photo.state }}</strong>
+{% if not report.anonymised %}
+<form method="post" action="{% url 'moderation:photo_decision' id=report.id photo_id=photo.id %}" class="inline-form">{% csrf_token %}<input type="hidden" name="decision" value="APPROVED"><button type="submit" class="btn btn--secondary">Approve photo {{ photo.position }}</button></form>
+<form method="post" action="{% url 'moderation:photo_decision' id=report.id photo_id=photo.id %}" class="inline-form">{% csrf_token %}<input type="hidden" name="decision" value="HIDDEN"><button type="submit" class="btn btn--secondary">Hide photo {{ photo.position }}</button></form>
+{% endif %}
+</figcaption>
+</figure>
+{% endfor %}
+</section>

@@ -1,0 +1,22 @@
+{% if is_submitted %}
+<form method="post" action="{% url 'moderation:approve' id=report.id %}" class="action-form">{% csrf_token %}
+{{ approve_form.expected_status }}{{ approve_form.expected_changed_at }}
+<h3>Approve and publish</h3>
+{% include "core/components/field.html" with field=approve_form.public_note hint="Do not include personal details or promise dates." %}
+<button type="submit" class="btn btn--primary">Approve and publish</button>
+</form>
+<form method="post" action="{% url 'moderation:reject' id=report.id %}" class="action-form">{% csrf_token %}
+{{ reject_form.expected_status }}{{ reject_form.expected_changed_at }}
+<fieldset class="field radio-group{% if reject_form.reason.errors %} field--error{% endif %}">
+<legend>Reject this report</legend>
+{% for radio in reject_form.reason %}<div>{{ radio.tag }} <label for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label></div>
+{% endfor %}
+{% for error in reject_form.reason.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+</fieldset>
+{% include "core/components/field.html" with field=reject_form.duplicate_reference %}
+{% include "core/components/field.html" with field=reject_form.public_note hint="Do not include personal details or promise dates." %}
+<button type="submit" class="btn btn--danger">Reject report</button>
+</form>
+{% else %}
+<p>This report is {{ report.status_label|lower }}. No review action is open.</p>
+{% endif %}

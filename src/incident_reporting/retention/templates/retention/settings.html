@@ -1,0 +1,27 @@
+{% extends "core/base_staff.html" %}
+{% block title %}Settings - Neighborhood Reports{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+{% include "catalog/_settings_texts.html" %}
+<h2>Data retention</h2>
+{% include "catalog/_settings_period.html" %}
+<p>Reports older than {{ months }} months are anonymised (published reports) or deleted (reports that were never published). The worker checks every hour.</p>
+<p><a class="btn btn--primary" href="{% url 'retention:run' %}">Run retention now</a></p>
+<h3>Recent runs</h3>
+{% if runs %}
+<div role="region" aria-label="Recent retention runs" tabindex="0" class="table-scroll">
+<table class="data-table"><caption>Recent retention runs</caption>
+<thead><tr><th scope="col">Started</th><th scope="col">Trigger</th><th scope="col">Result</th><th scope="col">Anonymised</th><th scope="col">Deleted</th><th scope="col">Started by</th></tr></thead>
+<tbody>
+{% for run in runs %}<tr>
+<td><time datetime="{{ run.started_at|date:'c' }}">{{ run.started_at|date:"DATETIME_FORMAT" }} ET</time></td>
+<td>{{ run.get_trigger_kind_display }}</td>
+<td>{{ run.get_status_display }}</td>
+<td>{{ run.anonymised_count }}</td>
+<td>{{ run.deleted_count }}</td>
+<td>{% if run.triggered_by %}{{ run.triggered_by.name }}{% else %}System{% endif %}</td>
+</tr>
+{% endfor %}</tbody>
+</table></div>
+{% else %}<p>No retention runs yet.</p>{% endif %}
+{% endblock %}
