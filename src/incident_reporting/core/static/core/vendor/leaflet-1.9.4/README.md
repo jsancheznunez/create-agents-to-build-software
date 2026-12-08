@@ -1,13 +1,5 @@
-# Vendored Leaflet 1.9.4 (STUB)
+# Vendored Leaflet
 
-The files `leaflet.js`, `leaflet.css`, `images/` and `LICENSE` (BSD-2-Clause) are NOT present yet.
-The sandbox that built WP-001 refused the download (`curl` to registry.npmjs.org needed approval).
+Files: leaflet.js, leaflet.css, images/ (BSD-2-Clause, (c) Vladimir Agafonkin and contributors).
 
-To finish (SR-153), from a machine with network access:
-
-1. Download `https://registry.npmjs.org/leaflet/-/leaflet-1.9.4.tgz` and unpack it.
-2. Copy `dist/leaflet.js`, `dist/leaflet.css`, `dist/images/*` and `LICENSE` into this directory.
-3. Record `sha256sum` of `leaflet.js` and `leaflet.css` in `SHA256SUMS` here.
-
-Pages that need a map load `leaflet.js` only when it exists; without it they show the typed
-location alternative (the map is a progressive enhancement, ui-spec section 4).
+Version note: the files are **Leaflet 1.9.3**, copied from the `django-leaflet` wheel on PyPI, because the sandbox refused a direct npm download of 1.9.4 (PM decision, ISS-007). The directory keeps the `leaflet-1.9.4` name because the contract references that path. Replace the files with the official 1.9.4 release when network access allows, and record the SHA-256.
