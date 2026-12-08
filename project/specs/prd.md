@@ -3,8 +3,8 @@ id: PRD-001
 title: Community incident reporting prototype (Miami-Dade area) - Product requirements
 status: IN_REVIEW
 owner: business-analyst
-updated: 2026-12-06
-links: [BRIEF-001, RES-001, ISS-001, ISS-002, ISS-003]
+updated: 2026-12-08
+links: [BRIEF-001, RES-001, ISS-001, ISS-002, ISS-003, SEC-001, SEC-002, SEC-003, SEC-004, SEC-008, SEC-011, SEC-012, SEC-016]
 ---
 # Product requirements document (PRD)
 
@@ -97,7 +97,7 @@ Each requirement traces to at least one story, and each story traces back (secti
 
 | ID | Requirement | Priority | Goal | Stories |
 |---|---|---|---|---|
-| REQ-001 | Every public page shows a permanent emergency notice: call 911, the text-to-911 option, and "this app is not monitored for emergencies" | MUST | G6 | STORY-001 |
+| REQ-001 | Every public page shows a permanent emergency notice: call 911, the text-to-911 option, and "this app is not monitored for emergencies" | MUST | G6 | STORY-001, STORY-033 |
 | REQ-002 | Every public page shows that the product is an independent community tool, not an official Miami-Dade County service, with a pointer to the county's official non-emergency channel. The product uses no county name, seal or logo as its own branding | MUST | G6 | STORY-002, STORY-018 |
 | REQ-003 | Before a new report starts, the reporter answers an "is this an emergency?" check. A "yes" leads to 911 guidance and does not open the form | MUST | G6 | STORY-003 |
 | REQ-004 | Reports use a fixed set of 8-12 non-emergency categories (section 7.2). No category describes an emergency. Each category has a short description and, where relevant, an emergency hint | MUST | G2, G6 | STORY-004, STORY-032 |
@@ -143,7 +143,7 @@ Each requirement traces to at least one story, and each story traces back (secti
 | STORY-010 | REQ-009, REQ-028 | STORY-030 | REQ-018 |
 | STORY-011 | REQ-010 | STORY-031 | REQ-015 |
 | STORY-012 | REQ-011, REQ-028 | STORY-032 | REQ-004, REQ-023 |
-| STORY-013 | REQ-008, REQ-028 | STORY-033 | REQ-023, REQ-024 |
+| STORY-013 | REQ-008, REQ-028 | STORY-033 | REQ-023, REQ-024, REQ-001 |
 | STORY-014 | REQ-012, REQ-028 | STORY-034 | REQ-024 |
 | STORY-015 | REQ-012 | STORY-035 | REQ-025, REQ-029 |
 | STORY-016 | REQ-012, REQ-028 | STORY-036 | REQ-027, REQ-005 |
@@ -257,12 +257,12 @@ Each assumption is a labelled default chosen without asking the CEO (per the PM'
 | AS-04 | Photo formats JPEG, PNG and WebP. HEIC is not accepted in the prototype (most phone browsers convert it on upload; if not, the user sees a clear error) | STORY-008 |
 | AS-05 | Submission limit: 5 reports per hour from the same network address. Lookup limit: 20 lookups per 10 minutes. Values are configurable | STORY-011, STORY-012 |
 | AS-06 | Network addresses may be used transiently for rate limiting (kept no longer than 24 hours) and are never stored with a report | REQ-122 |
-| AS-07 | Retention: at 12 months after submission, the email, photos and exact location are deleted, and rejected or never-moderated reports are deleted completely. Published reports stay public in anonymised form (moderated description, category, rounded location, dates, status history) | STORY-034 |
+| AS-07 | Retention: at 12 months after submission, the email, photos, exact location and location description are deleted, and rejected or never-moderated reports are deleted completely. Published reports stay public in anonymised form (moderated description, category, rounded location, dates, status history). The location description is removed because it can hold an exact street address, which would defeat removing the exact point (PM decision 2026-12-08, database-review R-1) | STORY-034, STORY-016 |
 | AS-08 | In the prototype, email is delivered to a local test mailbox (no real sending) | STORY-013, REQ-152 |
 | AS-09 | The staff interface is English-only in this release, with all text externalised so it can be translated later. The public interface is English and Spanish | STORY-017, REQ-140 |
 | AS-10 | Statuses IN_PROGRESS and RESOLVED describe the moderators' follow-up, not county work (glossary). Wording must not imply official action | REQ-028 |
 | AS-11 | There is no automatic closing of stale reports in this release | process.md |
-| AS-12 | Demo staff credentials come from environment configuration (placeholders in `.env.example`), never from the repository | STORY-035, REQ-117 |
+| AS-12 | ~~Demo staff credentials come from environment configuration~~ Superseded 2026-12-08 by a PM decision: demo staff passwords are generated per install on first start and shown only by the documented credentials command. No fixed demo password exists in the repository or documentation (SEC-008) | STORY-035, REQ-117 |
 | AS-13 | Spanish texts are drafted by the team and are marked for review by a native speaker before any demo outside the team | REQ-141 |
 
 ## 10. Open questions
@@ -278,7 +278,7 @@ No question blocks step 3. Each has a working assumption, so design can proceed.
 | OQ-05 | Who reviews the Spanish texts? | AS-13 | PM | No |
 | OQ-06 | Does Chapter 119 or any privacy law apply if the tool is ever used for real? | Prototype only (D9, ISS-003). Not legal advice. Counsel before any real use | CEO with counsel | No (deferred) |
 | OQ-07 | Is MFA needed for staff? | Not in the prototype. Recommended before any real use | security-engineer at step 3 | No |
-| OQ-08 | Should anonymised published reports stay visible indefinitely after retention? | Yes (AS-07). Revisit with counsel | CEO at step 9 | No |
+| OQ-08 | Should anonymised published reports stay visible indefinitely after retention? | Yes (AS-07). Revisit with counsel. Partly resolved 2026-12-08: the location description is deleted at anonymisation (PM decision, database-review R-1); the moderated description stays | CEO at step 9 | No |
 
 ### 10.1 Clarifications applied (PM decisions, 2026-12-06)
 
@@ -287,6 +287,19 @@ No question blocks step 3. Each has a working assumption, so design can proceed.
 | ui-spec UQ-01 | The "at most 5 screens" count (G1b, STORY-010 AC6) excludes Home. The screens are: emergency check, what and where, details, review, confirmation | G1, STORY-010 AC6, process.md section 2 |
 | ui-spec UQ-04 | Closure reason "Referred to the official channel" becomes "Closed: please use the official County channel (311)". Public labels "Open" and "Being followed up" carry a status disclaimer (no response time promised) | BR-05, REQ-028, section 7.3, glossary, process.md 1.1, STORY-012 AC7, STORY-013 AC2, STORY-014 AC6, STORY-016 AC6 and AC7, STORY-024 AC7 |
 | ui-spec UQ-09 | Footer demo label on every page while running with seed data, MUST | REQ-029, section 7.3, glossary, STORY-035 AC7 and AC8 |
+
+### 10.2 Change log
+
+| Date | Source | Change | Artifacts changed |
+|---|---|---|---|
+| 2026-12-08 | PM decision; ui-spec UQ-05 and DEC-13 (change request 9.4) | Browse map: markers are **capped** (newest first, configurable cap set in design), not clustered or grouped. The list is always complete. A text says when the map is capped | REQ-133 (nfr.md), STORY-014 AC1, new STORY-014 AC7, glossary "Marker cap" |
+| 2026-12-08 | PM decision; security-requirements section 16, SEC-003, SEC-004 | Sign-in lockout is per **email and network**: 5 failures in 15 minutes lock that email from that network for 15 minutes, even with the right password. Known and unknown emails get exactly the same responses. The owner can still sign in from another network | REQ-112, REQ-113 (nfr.md), STORY-019 AC3 replaced, new STORY-019 AC8 and AC9, glossary "Sign-in lockout" |
+| 2026-12-08 | PM decision; security-requirements section 16, SEC-008 | Demo staff passwords are **generated on first start** per install and shown only by the credentials command. No fixed demo password anywhere in the repository or documentation | AS-12 superseded, REQ-117 (nfr.md), STORY-035 AC3 changed, new STORY-035 AC9 and AC10 |
+| 2026-12-08 | PM decision; database-review R-1 (OQ-08) | At anonymisation the **location description is deleted** as well as the email, photos and exact location | AS-07, OQ-08, REQ-125 (nfr.md), STORY-034 AC1, STORY-016 AC5, process.md section 4, glossary "Anonymisation" |
+| 2026-12-08 | security-requirements section 16, SEC-001, SEC-002 | Upload abuse: an oversized total upload is refused before storage; photo uploads per network per hour are limited (30, configurable). The draft is kept in both cases | STORY-008 new AC7 and AC8 |
+| 2026-12-08 | security-requirements section 16, SEC-012 | The privacy notice names OpenStreetMap as receiving the visitor's network address and the map area viewed | STORY-018 new AC5; STORY-018 now also traces to REQ-153 (nfr.md trace updated) |
+| 2026-12-08 | security-requirements section 16, SEC-011 | The emergency banner's first line must contain "911"; the `tel:911` link is not editable | STORY-033 new AC6 and AC7; STORY-033 now also traces to REQ-001 (section 5 and 5.1 updated) |
+| 2026-12-08 | security-requirements section 16, SEC-016 (and SR-136) | The CSV export carries the public report id, never the reference number. Formula protection also covers a leading tab or carriage return | STORY-038 AC1, AC2, AC3; glossary "Public report id" |
 
 ## 11. Glossary
 
@@ -319,7 +332,10 @@ No question blocks step 3. Each has a working assumption, so design can proceed.
 | **Service area** | The geographic area where reports are accepted: Miami-Dade County |
 | **Duplicate** | A report about the same issue as an earlier report, linked to that original |
 | **Retention period** | How long personal data is kept: 12 months from submission by default |
-| **Anonymisation** | Removing personal data (email, photos, exact location) from a report so it no longer relates to an identifiable person |
+| **Anonymisation** | Removing personal data (email, photos, exact location, location description) from a report so it no longer relates to an identifiable person |
+| **Public report id** | The short id in a published report's public page address. It is not secret and is not the reference number. Used in exports and links |
+| **Marker cap** | The maximum number of report markers drawn on the Browse map (newest first). The list below the map is never capped |
+| **Sign-in lockout** | After 5 failed sign-ins for one email from one network within 15 minutes, further attempts for that email from that network are refused for 15 minutes. It behaves the same whether or not the email has an account |
 | **EXIF** | Metadata embedded in photo files (camera, time, often GPS position). Always removed |
 | **Demo dataset** | The fictional seeded reports and accounts that the prototype starts with |
 | **Demo label** | The footer text "Prototype with fictional demo data" shown on every page while the demo dataset is in use (REQ-029) |

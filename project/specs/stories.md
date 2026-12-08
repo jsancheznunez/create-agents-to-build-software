@@ -3,8 +3,8 @@ id: STORIES-001
 title: User stories and acceptance criteria
 status: IN_REVIEW
 owner: business-analyst
-updated: 2026-12-06
-links: [PRD-001, NFR-001, PROC-001, RES-001]
+updated: 2026-12-08
+links: [PRD-001, NFR-001, PROC-001, RES-001, SEC-001, SEC-002, SEC-003, SEC-004, SEC-008, SEC-011, SEC-012, SEC-016]
 ---
 # User stories
 
@@ -46,7 +46,7 @@ One file holds every story (the PM's delivery format). Each story has a priority
 | STORY-030 | Reopen a report or reverse a rejection | SHOULD | G3 | REQ-018 |
 | STORY-031 | Manage staff accounts | MUST | G3 | REQ-015 |
 | STORY-032 | Manage categories | SHOULD | G2, G3 | REQ-004, REQ-023 |
-| STORY-033 | Manage official-channel texts and retention setting | SHOULD | G6 | REQ-023, REQ-024 |
+| STORY-033 | Manage official-channel texts and retention setting | SHOULD | G6 | REQ-023, REQ-024, REQ-001 |
 | STORY-034 | Automatic retention: delete or anonymise personal data | MUST | G6 | REQ-024 |
 | STORY-035 | Seeded demo data, demo accounts and demo label | MUST | all | REQ-025, REQ-029 |
 | STORY-036 | Search for an address to place the point | COULD | G1, G5 | REQ-027, REQ-005 |
@@ -167,6 +167,8 @@ As a reporter, I want to add photos, so that moderators can see the problem.
 - AC4 (privacy): Given a photo with GPS and camera EXIF data, when the report is stored, then the stored photo, and every version of it the product serves, contains no EXIF, GPS, XMP or IPTC metadata.
 - AC5 (privacy): Given a submitted report with photos, when anyone without a staff session requests any of its photos (by page or direct address) before a moderator approves that photo, then the photo is not returned.
 - AC6: Given the details step, when it is shown, then a hint says "Avoid photos of people's faces or licence plates."
+- AC7 (security, SEC-001): Given an upload whose total size is larger than the total limit for one step (32 MiB, set in design, SR-090), when it is sent, then it is refused with the "upload is too large" page ("The upload is too large. Go back and add fewer or smaller photos.") before anything is stored, and my draft is kept.
+- AC8 (security, SEC-002): Given 30 photo files have been uploaded from one network within one hour (configurable, `UPLOAD_LIMIT_PER_HOUR`), when a further photo is uploaded from that network, then it is refused with a message (UX key `details.photos.limit`, wording by ux-ui-designer), and my draft and the photos already added are kept.
 
 ### STORY-009 - Optionally give an email for updates
 - **Priority:** SHOULD · **Goals:** G4 · **REQs:** REQ-008, REQ-120, REQ-127 · **Ships with:** STORY-013
@@ -241,12 +243,12 @@ As a reporter who left an email, I want to be told when my report changes, so th
 As a viewer, I want to see published reports near me, so that I know what has been reported already.
 
 **Acceptance criteria**
-- AC1: Given published reports exist, when I open "Browse reports", then I see a map with one marker per report (or groups of markers) and an equivalent text list showing category, public status label, short description (first 140 characters) and submitted date, newest first, 20 per page.
-- AC2 (privacy): Given reports in SUBMITTED or REJECTED status, when I browse, then they appear in neither the map nor the list nor any public data response.
+- AC1: Given published reports exist, when I open "Browse reports", then I see a map with one marker per report, capped at a configurable maximum number of markers (newest reports first; the cap value is set in design), and a text list that is always complete (every published report that matches, never capped) showing category, public status label, short description (first 140 characters) and submitted date, newest first, 20 per page. Markers are not grouped or clustered.- AC2 (privacy): Given reports in SUBMITTED or REJECTED status, when I browse, then they appear in neither the map nor the list nor any public data response.
 - AC3 (privacy): Given a published report, when its marker and any public data response are inspected, then the coordinates are the rounded public location (REQ-123), never the exact location, and no email or staff data appears.
 - AC4 (accessibility): Given I cannot use the map, when I use the list, then I can reach every report that the map shows.
 - AC5 (edge): Given no published reports, when I open "Browse reports", then I see "No published reports yet." and the map still shows the county.
 - AC6 (REQ-028): Given the list shows at least one report labelled "Open" or "Being followed up", when the page loads, then the status disclaimer (PRD 7.3) is shown once on the page in the selected language.
+- AC7 (edge, marker cap): Given more published reports than the marker cap, when I open "Browse reports", then the map shows only the newest reports up to the cap, a text above the map says "The map shows the {shown} newest of {total} reports. The list has all of them." (ui-spec `browse.map.capped`, DEC-13), and the list still contains all {total} reports. Given the number of reports is at or below the cap, then that text is not shown.
 
 ### STORY-015 - Filter published reports
 - **Priority:** SHOULD · **Goals:** G4 · **REQs:** REQ-012
@@ -269,7 +271,7 @@ As a viewer, I want to open a report and see its details and progress, so that I
 - AC2 (privacy): Given a report with hidden photos, an email or internal notes, when I open its page, then none of them is shown or included in the page or its data.
 - AC3 (edge): Given a report closed as a duplicate, when I open it, then I see "Duplicate of" with a link to the original report.
 - AC4 (error): Given the address of a SUBMITTED, REJECTED or non-existent report, when I open it, then I see "This report is not available." with no other detail.
-- AC5 (edge): Given a report anonymised by retention, when I open it, then the page shows no photos and a note "Photos removed after the retention period."
+- AC5 (edge): Given a report anonymised by retention, when I open it, then the page shows no photos and no location description (only the rounded location), and a note "Photos removed after the retention period."
 - AC6 (REQ-028): Given a report whose public status is "Open" or "Being followed up", when I open its page, then the status disclaimer (PRD 7.3) is shown next to the status in the selected language.
 - AC7 (edge, BR-05): Given a report closed with the official-channel reason, when I open its page, then the status reads "Closed: please use the official County channel (311)" and the page contains no wording such as "referred", "forwarded" or "sent to the County".
 
@@ -286,7 +288,7 @@ As a Spanish-speaking resident, I want the whole public site in Spanish, so that
 - AC5 (edge): Given a translation key missing in Spanish, when the page renders, then the English text is shown rather than a raw key, and the gap is logged.
 
 ### STORY-018 - Privacy notice and About page
-- **Priority:** MUST · **Goals:** G6 · **REQs:** REQ-014, REQ-002, REQ-126
+- **Priority:** MUST · **Goals:** G6 · **REQs:** REQ-014, REQ-002, REQ-126, REQ-153
 
 As a reporter, I want to know what happens to my data and who runs this tool, so that I can decide what to share.
 
@@ -295,6 +297,7 @@ As a reporter, I want to know what happens to my data and who runs this tool, so
 - AC2: Given any public page, when I select "About", then the page explains that this is an independent community tool, not a Miami-Dade County service, does not forward reports, and gives the official-channel and 911 texts with their "last verified" date.
 - AC3: Given the report flow, when I am on the details step, then a "How we use your data" link opens the privacy notice without losing my input.
 - AC4 (edge): Given an administrator changed the retention period (STORY-033), when I open the privacy notice, then the new period is shown.
+- AC5 (privacy, SEC-012): Given the privacy notice in English or Spanish, when I read it, then it states that map images are loaded from OpenStreetMap, which receives the visitor's network address and the map area viewed, and that a report can be made without the map (text location, STORY-006).
 
 ---
 
@@ -308,11 +311,14 @@ As a moderator, I want to sign in with my own account, so that only staff can ma
 **Acceptance criteria**
 - AC1: Given an active staff account, when I sign in with the correct email and password, then I reach the staff area and see my name and role.
 - AC2 (error): Given a wrong password or an unknown email, when I sign in, then I see "Email or password is incorrect." (the same message in both cases).
-- AC3 (security): Given 5 failed sign-ins for one account within 15 minutes, when a sixth attempt is made, even with the correct password, then it is refused for 15 minutes with "Too many attempts. Try again later."
+- AC3 (security, SEC-004): Given 5 failed sign-ins for one email from one network within 15 minutes, when a sixth attempt is made from that network, even with the correct password, then it is refused for 15 minutes with "Too many attempts. Try again later."
 - AC4: Given I am signed in, when I select "Sign out", then my session ends and the staff area asks me to sign in again.
 - AC5 (security): Given I am signed in and inactive for 30 minutes, when I next act, then I am asked to sign in again and returned to the page I was on.
 - AC6 (security): Given no session, when I open any staff page or action directly, then I am sent to sign in and nothing is changed.
 - AC7 (edge): Given a deactivated account (STORY-031), when it signs in with the correct password, then the AC2 message is shown.
+- AC8 (security, SEC-003): Given an email that has no account, when 6 sign-ins fail within 15 minutes from one network, then the messages and refusals are exactly the same as for an existing account (AC2 for attempts 1 to 5, the AC3 refusal for the sixth).
+- AC9 (security, SEC-004): Given an account locked from one network (AC3), when its owner signs in with the correct password from a different network, then sign-in succeeds. (Verified at unit or integration level: in the local Docker prototype all clients share one network.)
+- Note (PM decision 2026-12-08): the lockout is per email and network, not per account alone, so that an attacker cannot lock a moderator out from elsewhere; the response is identical for known and unknown emails.
 
 ### STORY-020 - Moderation queue
 - **Priority:** MUST · **Goals:** G3 · **REQs:** REQ-016
@@ -466,7 +472,7 @@ As an administrator, I want to add, edit and deactivate categories, so that the 
 - AC5 (permission): Given I am a moderator, when I try to manage categories, then access is refused.
 
 ### STORY-033 - Manage official-channel texts and the retention setting
-- **Priority:** SHOULD · **Goals:** G6 · **REQs:** REQ-023, REQ-024, REQ-144
+- **Priority:** SHOULD · **Goals:** G6 · **REQs:** REQ-023, REQ-024, REQ-001, REQ-144
 
 As an administrator, I want to update the official-channel and 911 texts and the retention period without a developer, so that the information stays correct.
 
@@ -476,6 +482,8 @@ As an administrator, I want to update the official-channel and 911 texts and the
 - AC3: Given I set the retention period in whole months between 1 and 12, when I save, then the next retention run (STORY-034) and the privacy notice use the new value.
 - AC4 (validation): Given a retention period outside 1-12 months, when I save, then it is refused with "Enter a number of months from 1 to 12." (Longer periods would exceed the CEO decision D8.)
 - AC5 (permission): Given I am a moderator, when I try to change settings, then access is refused.
+- AC6 (validation, SEC-011): Given I edit the first line of the emergency banner text in either language, when I save a first line that does not contain "911", then it is refused with a message (draft: "The emergency text must contain 911."; wording by ux-ui-designer) and nothing is saved.
+- AC7 (negative, SEC-011): Given the settings screen, when I look for a way to change the banner's "Call 911" link, then none exists: the link always opens the call screen with 911 (STORY-001 AC3), whatever text is saved.
 - Note: if this story slips, the texts and the period are still configuration values changeable without code changes (REQ-023), only without an admin screen.
 
 ### STORY-034 - Automatic retention: delete or anonymise personal data
@@ -484,7 +492,7 @@ As an administrator, I want to update the official-channel and 911 texts and the
 As the operator, I want personal data removed automatically after the retention period, so that we keep nothing longer than decided.
 
 **Acceptance criteria**
-- AC1: Given a published report submitted more than the retention period ago (default 12 months), when the retention run happens, then its email, all its photos and its exact location are deleted; the rounded location, moderated description, category, dates and status history remain; and the history records "Anonymised by retention".
+- AC1: Given a published report submitted more than the retention period ago (default 12 months), when the retention run happens, then its email, all its photos, its exact location and its location description are deleted; the rounded location, moderated description, category, dates and status history remain; and the history records "Anonymised by retention".
 - AC2: Given a REJECTED or SUBMITTED report submitted more than the retention period ago, when the retention run happens, then the report, its photos and its history are deleted.
 - AC3 (edge): Given a report submitted 1 day less than the retention period ago, when the run happens, then nothing about it changes.
 - AC4: Given the system runs, when a day passes, then the retention run happens at least once automatically; an administrator can also start it by hand and sees how many reports were anonymised and deleted.
@@ -499,12 +507,14 @@ As the CEO reviewing the prototype, I want it to start with realistic demo data,
 **Acceptance criteria**
 - AC1: Given a fresh start of the prototype, when it is ready, then it contains at least 40 fictional reports covering every category, every status (including at least 5 SUBMITTED in the queue and 2 REJECTED), both languages in the descriptions, and locations spread across the county.
 - AC2 (privacy): Given the demo data, when it is reviewed, then it contains no real person's name, email, phone, or photo of a person or licence plate; demo emails use reserved example domains (for example example.org).
-- AC3: Given a fresh start, when it is ready, then one administrator and two moderator accounts exist, with credentials taken from environment configuration; the repository contains only placeholders (REQ-117).
+- AC3: Given a fresh start, when it is ready, then one administrator and two moderator accounts exist, with emails on a reserved example domain (example.org) and passwords that meet REQ-112.
 - AC4: Given the demo is reset with the documented command, when it restarts, then the data returns to the seeded state.
 - AC5 (edge): Given seeded reports with back-dated submission dates, when the dataset is built, then at least 2 reports are older than 12 months so the retention run can be demonstrated.
 - AC6: Given seeded reports with photos, when they are inspected, then the photos are openly licensed or generated, and contain no metadata.
 - AC7 (REQ-029): Given the prototype runs with the seeded demo dataset, when any public or staff page loads, then its footer shows "Prototype with fictional demo data" (Spanish: "Prototipo con datos de demostración ficticios") in the page's language; staff pages, which are English-only (AS-09), show the English text.
 - AC8 (edge): Given a page at 320 px width, or an error page (for example "This report is not available."), when it loads with seed data, then the demo label is still shown as text in the footer and has no dismiss control.
+- AC9 (security, SEC-008): Given a fresh install, when it starts, then the demo staff passwords are generated for that install and shown only by the documented credentials command (`make credentials`); no fixed demo password exists in the repository or documentation, and the passwords do not appear in the application's console output or logs (REQ-117, PM decision 2026-12-08).
+- AC10 (edge): Given an install that already generated its demo passwords, when it is restarted, then the same passwords still work; when the demo is reset (AC4), then new passwords are generated.
 
 ---
 
@@ -536,9 +546,9 @@ As a reporter, I want to see if the issue was already reported near my point, so
 As an administrator, I want to export published reports, so that I can share figures or pass them to the official channel by hand.
 
 **Acceptance criteria**
-- AC1: Given I am staff, when I export with the current staff filters, then I get a CSV file with reference, category, public status, submitted date, rounded latitude and longitude, location description and moderated description, UTF-8 encoded so Spanish characters display correctly.
-- AC2 (privacy): Given the export, when it is inspected, then it contains no email, exact location, internal note, photo or staff name, and no SUBMITTED or REJECTED report.
-- AC3 (security): Given a description starting with "=", "+", "-" or "@", when it is exported, then it is written so that spreadsheet programs do not run it as a formula.
+- AC1: Given I am staff, when I export with the current staff filters, then I get a CSV file with the public report id (the id in the public report page address, never the reporter's reference number, SEC-016), category, public status, submitted date, rounded latitude and longitude, location description and moderated description, UTF-8 encoded so Spanish characters display correctly.
+- AC2 (privacy): Given the export, when it is inspected, then it contains no reference number, email, exact location, internal note, photo or staff name, and no SUBMITTED or REJECTED report.
+- AC3 (security): Given a description starting with "=", "+", "-", "@", a tab or a carriage return, when it is exported, then it is written so that spreadsheet programs do not run it as a formula.
 
 ### STORY-039 - Staff dashboard counts
 - **Priority:** COULD · **Goals:** G3 · **REQs:** REQ-022

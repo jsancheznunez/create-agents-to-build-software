@@ -4,7 +4,7 @@ title: Architecture overview - community incident reporting prototype (Miami-Dad
 status: IN_REVIEW
 owner: software-architect
 updated: 2026-12-08
-links: [PRD-001, NFR-001, PROC-001, UX-001, WIRE-001, UISPEC-001, RES-001, DATA-001, CONTRACTS-001, WP-PLAN-001, ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015]
+links: [PRD-001, NFR-001, PROC-001, UX-001, WIRE-001, UISPEC-001, RES-001, DATA-001, CONTRACTS-001, WP-PLAN-001, TM-001, SECREQ-001, DBREV-001, DEVOPS-001, APPROVAL-SUMMARY-001, ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015]
 ---
 # Architecture overview
 
@@ -15,11 +15,14 @@ Companion files:
 | `project/architecture/data-model.md` | Entities, ER diagram, columns, constraints, indexes, PII classes, retention matrix (outline, database-engineer refines) |
 | `project/architecture/contracts.md` | Every route and endpoint, form fields, status codes, error format, JSON shapes, and the internal Python interfaces between modules |
 | `project/architecture/adr/ADR-001` to `ADR-015` | Decisions with options and consequences. All are `PROPOSED` until the CEO approves the design (APR, type M1) |
-| `project/architecture/work-packages.md` | Work packages WP-001 to WP-020 (15 MUST, 5 optional SHOULD/COULD) with stories, dependencies, file ownership, stubs and waves |
+| `project/architecture/work-packages.md` | Work packages WP-001 to WP-020 (15 MUST, 5 optional SHOULD/COULD) with stories, dependencies, file ownership, stubs, waves and the SR-to-package matrix |
+| `project/architecture/approval-summary.md` | One-page design summary for the CEO approval request (M1 with M3, M4, M6 items) |
 
 ## 0. Summary (one paragraph)
 
-A **modular monolith in Python 3.12 + Django 5.2 LTS**, rendering HTML on the server (Django templates) with **small progressive-enhancement JavaScript** and a **vendored Leaflet** map (no build step, no CDN). Data lives in **SQLite (WAL mode)** on a Docker volume; photos live on the same volume, re-encoded with **Pillow** so no metadata survives, and are served only through permission-checked views. Staff use Django's auth with **Argon2id** hashes, account lockout, idle and absolute session timeouts, CSRF on every form and two roles. A second container from the same image runs the **hourly housekeeping loop** (retention, purge of rate-limit counters, expired drafts). **Mailpit** is the local test mailbox for the SHOULD email stories. `docker compose up` starts everything; the only outbound traffic is the browser loading OpenStreetMap tiles.
+A **modular monolith in Python 3.12 + Django 5.2 LTS**, rendering HTML on the server (Django templates) with **small progressive-enhancement JavaScript** and a **vendored Leaflet** map (no build step, no CDN). Data lives in **SQLite (WAL mode)** on a Docker volume; photos live on the same volume, re-encoded with **Pillow** so no metadata survives, and are served only through permission-checked views. Staff use Django's auth with **Argon2id** hashes, a sign-in lock per email and network (same behaviour for known and unknown emails), idle and absolute session timeouts, CSRF on every form and two roles. Request bodies are capped before they are read, and uploads never touch the disk before re-encoding. A second container from the same image runs the **hourly housekeeping loop** (retention, purge of rate-limit counters, expired drafts, WAL checkpoint). **Mailpit** is the local test mailbox for the SHOULD email stories. `docker compose up --build` starts everything on a fresh clone with no `.env`: secrets and demo passwords are generated on first start inside the data volume and shown only by a credentials command. The only outbound traffic is the browser loading OpenStreetMap tiles.
+
+Revision 2026-12-08: the database, security and ops reviews are applied; section 13 maps every finding to its resolution. A one-page summary for the CEO is in `approval-summary.md`.
 
 ## 1. Architecturally significant requirements
 
@@ -31,7 +34,7 @@ A **modular monolith in Python 3.12 + Django 5.2 LTS**, rendering HTML on the se
 | ASR-4 | Location rounding about 100 m, deterministic, within 150 m (REQ-123) | Rounded point computed once and stored (`public_lat`, `public_lng`), so retention can delete the exact point and keep the public one (ADR-009) |
 | ASR-5 | EXIF/GPS/XMP/IPTC never stored or served (REQ-114, REQ-124) | Decode and re-encode every upload before it touches the disk; original bytes never written (ADR-007) |
 | ASR-6 | Anonymous abuse protection without CAPTCHA; no IP stored with reports; IP at most 24 h (REQ-010, REQ-105, REQ-122) | HMAC-hashed network address in a counter table purged hourly; honeypot; minimum elapsed time (ADR-008) |
-| ASR-7 | Staff auth: lockout 5/15 min, idle 30 min, absolute 12 h, roles, audit (REQ-110 to REQ-113, REQ-118) | Django auth + custom user + middleware; append-only event tables (ADR-005, ADR-012) |
+| ASR-7 | Staff auth: lockout 5/15 min, idle 30 min, absolute 12 h, roles, audit (REQ-110 to REQ-113, REQ-118) | Django auth + custom user + middleware; lock per (email, network) in the throttle table, no enumeration; append-only event tables with triggers (ADR-005, ADR-008, ADR-012) |
 | ASR-8 | Status lifecycle and audit trail exactly as process.md; concurrent moderation safe (BR-06, STORY-020 AC4) | Pure-Python state machine; conditional `UPDATE ... WHERE status = expected` (ADR-012) |
 | ASR-9 | Retention: anonymise or delete at N months, automatic daily, manual, idempotent (STORY-034, REQ-125) | Housekeeping worker container + management command; SQLite `secure_delete` (ADR-013) |
 | ASR-10 | EN/ES complete, new language by files and config only (REQ-140 to REQ-144) | gettext catalogs per app; per-language rows for categories and configurable texts (ADR-011) |
@@ -74,9 +77,9 @@ Caption: three containers and one volume. `web` and `worker` run the same image 
 
 | Container | Image | Command | Responsibility |
 |---|---|---|---|
-| `web` | app image (python:3.12-slim based, non-root) | `migrate`, `check_translations` (warning mode), `seed_demo --if-empty` **only when `DEMO_MODE=true`**, then `gunicorn incident_reporting.config.wsgi -w 3 --threads 4 --timeout 120` (no access log) | All HTTP traffic: public site, staff area, JSON map endpoint, static files (WhiteNoise), photos (permission-checked views) |
-| `worker` | same app image | `python -m incident_reporting run_worker` | Once at start, then every `HOUSEKEEPING_INTERVAL_SECONDS` (default 3600): retention run, purge throttle counters older than 24 h, clear expired sessions, delete staged draft photos older than 24 h, clear submission tokens older than 24 h, orphan photo sweep (ADR-013) |
-| `mailpit` | `axllent/mailpit` (pinned tag) | default; compose profile `email` | Captures all outgoing email, shows it in a web UI. No email leaves the machine. Started only when WP-016 (email stories) is built |
+| `web` | app image (python:3.12-slim based, non-root uid 10001, read-only root filesystem) | `python -m incident_reporting.bootstrap` (generate missing secrets and demo passwords into `/data`, 0600), `migrate`, `check_translations` (warning mode), `seed_demo --if-empty` **only when `DEMO_MODE=true`**, then `gunicorn incident_reporting.config.wsgi -w 3 --threads 4 --timeout 120 --worker-tmp-dir /dev/shm --log-level warning` (no access log) | All HTTP traffic: public site, staff area, JSON map endpoint, static files (WhiteNoise), photos (permission-checked views) |
+| `worker` | same app image | `python -m incident_reporting run_worker` | Once at start, then every `HOUSEKEEPING_INTERVAL_SECONDS` (default 3600): retention run, purge throttle counters older than 24 h, clear expired sessions, delete staged draft photos older than 24 h, clear submission tokens older than 24 h, orphan photo sweep, WAL checkpoint; touches a heartbeat file for its healthcheck (ADR-013) |
+| `mailpit` | `axllent/mailpit` (pinned tag, version check off) | default; compose profile `email` | Captures all outgoing email, shows it in a web UI on `127.0.0.1:8025`. No email leaves the machine. Started only when WP-016 (email stories) is built |
 
 Details of images, healthchecks, ports and the reset command are the devops-engineer's (section 9 and WP-004).
 
@@ -122,7 +125,7 @@ Caption: the apps and their allowed call directions (arrows point from caller to
 | App / package | Responsibility | Key stories | Work packages |
 |---|---|---|---|
 | `config` | Settings from validated environment variables (the app factory), root URL map, WSGI, database options | REQ-117, REQ-150 | WP-001, WP-002 (`database.py`) |
-| `core` | Public, staff and error shells (911 banner, independence notice, language switch, footer with the demo label), shared components and CSS tokens, `enhance.js`, `map-base.js`, vendored Leaflet, security and CSP middleware, request id, JSON logging with PII scrubbing, health endpoints, error pages, stub views, throttle counters, `check_translations` | STORY-001, 002, 017, 035 AC7-8; REQ-029, REQ-115, REQ-156 | WP-001; WP-002 (model); WP-003 (throttle); WP-006 (`location-picker.js`) |
+| `core` | Public, staff and error shells (911 banner, independence notice, language switch, footer with the demo label), shared components and CSS tokens, `enhance.js`, `map-base.js`, vendored Leaflet, body-size, security and CSP middleware, URL converters, request id, JSON logging with PII scrubbing, health endpoints, error pages, stub views, throttle counters and sign-in locks, `check_translations`, `show_demo_credentials` (plus the package-level `bootstrap.py` for secrets) | STORY-001, 002, 017, 035 AC7-8; REQ-029, REQ-115, REQ-156 | WP-001; WP-002 (model); WP-003 (throttle); WP-006 (`location-picker.js`) |
 | `geo` | `is_in_service_area`, `round_public`, vendored Census county polygon and its build script | STORY-005 AC5, REQ-123 | WP-003 |
 | `catalog` | Categories and translations, site texts per language with last-verified date, app settings; selectors with English fallback; admin screens (SHOULD) | STORY-004, 032, 033 | WP-002, WP-003, WP-019 |
 | `reports` | Report, events, internal notes; lifecycle table; references and public ids; services (submission, moderation, editing, status, retention, teamwork, contact); public and staff selectors; signals | STORY-010, 012, 014, 016, 020-025, 030, 034 | WP-002, WP-003, WP-007, WP-012, WP-013, WP-014; WP-016 to WP-018, WP-020 |
@@ -201,24 +204,28 @@ Caption: optimistic concurrency with a conditional update; the first decision st
 
 ### 5.3 Retention run
 
-`retention.services.run_retention(now, trigger, actor_id)` records a `retention_runs` row (overlap guard), computes `cutoff = now - retention_months` (calendar months), then calls `reports.services.retention.process_retention_batch` until nothing is left, one transaction per batch of 100 reports: delete SUBMITTED and REJECTED reports older than the cutoff (rows, events, notes; photo files after commit); anonymise published ones not yet anonymised (email NULL, exact `lat`/`lng` NULL, photo files and rows deleted, internal notes deleted, `anonymised_at` set, `ANONYMISED_BY_RETENTION` event with actor System; `public_id`, public point and duplicate links kept). Afterwards `PRAGMA wal_checkpoint(TRUNCATE)`. A second run finds nothing to do (STORY-034 AC5). Details in ADR-013.
+`retention.services.run_retention(now, trigger, actor_id)` inserts a `RUNNING` row (overlap guard backed by a partial unique index), computes `cutoff = now - retention_months` (calendar months), then calls `reports.services.retention.process_retention_batch` until nothing is left. Each batch of 100 is **one IMMEDIATE transaction that selects and acts**: candidates `submitted_at < cutoff AND anonymised_at IS NULL`; delete SUBMITTED and REJECTED ones (re-checking the status, so a report approved meanwhile is not deleted); anonymise published ones (email, exact `lat`/`lng` **and `location_text`** NULL, photo rows and internal notes deleted, `anonymised_at` set, `ANONYMISED_BY_RETENTION` event with actor System; `public_id`, description, public point and duplicate links kept); photo files removed after commit. Afterwards `PRAGMA wal_checkpoint(TRUNCATE)` with a result check. A second run finds nothing to do (STORY-034 AC5). Details in ADR-013.
 
 ## 6. Cross-cutting concerns
 
 | Concern | Design |
 |---|---|
-| Configuration | All environment-specific values from environment variables, parsed and validated once in `config/env.py` at start-up (fail fast with a clear message). Full list in `contracts.md` section 11; `.env.example` holds placeholders only (REQ-117). Flags: `DEMO_MODE` (default true), `FEATURE_PHOTOS` (default true), `FEATURE_EMAIL_UPDATES` (default false until WP-016 ships) |
+| Configuration | All environment-specific values from environment variables, parsed and validated once in `config/env.py` at start-up (fail fast with a clear message that never echoes a secret). Secrets not supplied by the environment are generated on first start into `/data/.secrets.env` (0600) by `bootstrap.py`, so no `.env` is needed. Full list in `contracts.md` section 11; `.env.example` holds placeholders only and no password lines (REQ-117). Flags: `DEMO_MODE` (default true), `FEATURE_PHOTOS` (default true), `FEATURE_EMAIL_UPDATES` (default false until WP-016 ships), `STAFF_AREA_ENABLED` (default true) |
+| Demo credentials | Generated per install into `/data/demo-credentials.txt` (0600), shown only by `show_demo_credentials` through `docker compose exec`; never in the repo, docs, env or logs; rotated by a volume reset (ADR-004, SEC-008) |
 | Demo mode (REQ-029) | `DEMO_MODE` drives both seeding on start and the `footer.demo` label. A `core` context processor exposes it to every template; the public, staff and error shells render the label as plain text with no dismiss control; the custom 500 handler renders it too; email templates append it (ADR-004, ADR-014) |
-| Authentication | Staff only. Django auth, custom `StaffUser` (email login), Argon2id hashes, password validators (12+ chars, common-password list, similarity), per-account lockout, session rotation on login (ADR-005). Django admin site is **not** installed |
-| Authorisation | Deny by default: every staff view carries `@staff_required` or `@admin_required`; a test enumerates every URL under `/staff/` and asserts 302 (no session) and 403 (moderator on admin routes) (REQ-110, REQ-111) |
+| Authentication | Staff only. Django auth, custom `StaffUser` (email login), Argon2id hashes (bounded to 2 concurrent), password validators (12+ chars, common-password list, similarity), lock after 5 failures per (email, network) for every submitted email, cross-network alert without lock, session rotation on login (ADR-005). Django admin site is **not** installed |
+| Authorisation | Deny by default: every staff view carries `@staff_required` or `@admin_required`, which set a marker attribute; a test builds the URL list **from the resolver**, asserts the marker, and asserts 302 (no session, GET and POST) and 403 (moderator on admin routes) (REQ-110, REQ-111, SR-070, SR-071). Object checks return 404 for foreign ids |
 | Sessions | One Django session (DB-backed, cookie `sid`, HttpOnly, SameSite=Lax, Secure when `COOKIE_SECURE=true`). Public: holds the report draft, 24 h max. Staff: middleware enforces 30 min idle and 12 h absolute (ADR-005, ADR-006) |
 | CSRF | Django CSRF middleware on every POST, public and staff. Custom CSRF failure page in the shell (translated, 403) that tells the person to go back and try again; draft data stays server-side so nothing is lost |
-| Input validation | Django forms on every POST; limits from AS-03 are constants in `reports/domain/rules.py`; `maxlength` in HTML mirrors them. Request body cap: 32 MiB on `/report/details`, 1 MiB elsewhere (413 page) |
-| Output encoding | Django template autoescape on; `|safe` and `mark_safe` banned by a Ruff rule (`S308`) except in the reviewed `core` template tags. JS builds popups with `textContent`, never `innerHTML` |
-| Security headers | `core.security` middleware: CSP `default-src 'self'; img-src 'self' data: <tile host>; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'`; `X-Content-Type-Options: nosniff`; `Referrer-Policy: strict-origin-when-cross-origin` (tiles need a Referer), `no-referrer` on `/lookup`, `/unsubscribe/*` and `/staff/*`; `Permissions-Policy: geolocation=(self), camera=(), microphone=()`; `Cross-Origin-Opener-Policy: same-origin`; HSTS only when `COOKIE_SECURE=true`. No inline scripts or styles anywhere |
+| Input validation | Django forms on every POST; limits from AS-03 are constants in `reports/domain/rules.py`; `maxlength` in HTML mirrors them. Strict URL converters for tokens and ids |
+| Request size and uploads | `BodySizeLimitMiddleware` first in the stack: `Content-Length` over 32 MiB on `/report/details` or 1 MiB elsewhere gets 413 before the body is read; no `Content-Length` gets 411. `CappedUploadHandler` + memory handler only: nothing spooled to disk; per-file 10 MiB skip. Max 10 files and 200 fields per request. `UPLOAD` throttle, decode semaphore, pixel check before decode, staging quota (ADR-007, SEC-001, SEC-002) |
+| Output encoding | Django template autoescape on; `|safe` and `mark_safe` banned by a Ruff rule (`S308`) except in the reviewed `core` template tags. JS builds popups with `textContent`, never `innerHTML` or `bindPopup(string)` |
+| Security headers | `core.security` middleware, full set in `contracts.md` section 14: strict CSP (adds `object-src 'none'`), `X-Content-Type-Options: nosniff` on every response, `X-Frame-Options: DENY`, `Referrer-Policy` per route group, `Permissions-Policy` (geolocation self only), `Cross-Origin-Opener-Policy: same-origin`, CORP on photos, HSTS only when `COOKIE_SECURE=true`, no CORS. No inline scripts or styles anywhere |
+| Network identity | `core.throttle.network_of`: `REMOTE_ADDR`, or `X-Forwarded-For` only when `TRUSTED_PROXY_HOPS > 0`. Inside Docker every client shares one address, so per-network limits are global on the laptop (SEC-005, documented) |
 | Error handling | Services raise typed errors (`reports.errors.*`, `photos.errors.*`); views map them to the status codes in `contracts.md` section 3. Custom 400/403/404/413/429/500 templates inside the shell (911 banner present), no stack traces (`DEBUG=false` outside tests) |
-| Logging | JSON lines to stdout via `logging` with a `PiiScrubFilter` that drops known keys (`email`, `description`, `lat`, `lng`, `location_text`, `note`) and masks email-like strings. Fields: time, level, logger, message, request_id, path (no query string), status, duration_ms, report_id where relevant. **No client IP, no gunicorn access log.** Security events (sign-in success/failure/lockout, permission denied, rate-limit hit) at `info`/`warning` with the staff id only (REQ-156) |
-| Observability | `/healthz` (process up) and `/readyz` (DB query + media dir writable) for compose healthchecks. Retention runs recorded in `retention_runs` |
+| Logging | JSON lines to stdout. Formatter and `PiiScrubFilter` attached to the **handler**, so Django's, gunicorn's and warnings' loggers are scrubbed too. Extended key list and regex masks for emails, references, coordinates and IP addresses (`contracts.md` section 14). Fields: time, level, logger, message, request_id, **route name** (never the raw path; no query string), status, duration_ms, report_id where relevant. Exceptions: type and location, scrubbed message, no locals. **No client IP, no gunicorn access log.** Security events at `info`/`warning` with the staff id only (REQ-156, SEC-009) |
+| Observability | `/healthz` (process up) and `/readyz` (DB query + media dir writable) for compose healthchecks; the worker's heartbeat file for its healthcheck. Retention runs recorded in `retention_runs` |
+| Transactions | `ATOMIC_REQUESTS=False`; reads outside `atomic()`; each service opens one short IMMEDIATE transaction (ADR-003) |
 | i18n | gettext, English source strings as msgids, one catalog per app (no shared catalog file), `LocaleMiddleware` with cookie then `Accept-Language`, no URL prefix. Categories and configurable texts are per-language rows with English fallback. Dates in America/New_York with formats from ui-spec 5 (ADR-011) |
 | Time | Stored in UTC (`USE_TZ=True`), displayed in `America/New_York` with "ET" |
 | Accessibility | ui-spec components implemented once as template partials in `core`; every form uses the shared ErrorSummary and field partials; axe scan in e2e (ADR-015) |
@@ -230,7 +237,7 @@ Caption: optimistic concurrency with a conditional update; the first decision st
 |---|---|---|---|
 | REQ-101 to 106 Accessibility | WCAG 2.2 AA, 0 axe failures | Server-rendered semantic HTML, shared components, map optional, no CAPTCHA, PE only | axe via Playwright (QA, step 6), manual script ui-spec 8.3 |
 | REQ-110, 111 Authz | Every staff action denied without session or role | Decorators + URL enumeration test | standing test from WP-001; admin-only tests in WP-010, WP-011 |
-| REQ-112, 113 Passwords, lockout, sessions | 12 chars, common list, slow hash; 5 fails/15 min lock 15 min; idle 30 min; absolute 12 h | ADR-005 | unit + integration tests |
+| REQ-112, 113 Passwords, lockout, sessions | 12 chars, common list, slow hash; 5 fails/15 min lock 15 min; idle 30 min; absolute 12 h | ADR-005 (lock per email and network, R6 option B; REQ-113 allows "lockout or throttling") | unit + integration tests, incl. identical behaviour for unknown emails |
 | REQ-114, 124 Uploads | JPEG/PNG/WebP by content, 10 MiB, 3 per report, no metadata | Pillow decode + re-encode, size check before decode, pixel cap | tests with generated GPS-EXIF images |
 | REQ-115 OWASP basics | No injection, XSS, CSRF; headers; no traces | ORM only, autoescape, CSRF, headers middleware | XSS tests on description and notes; header tests |
 | REQ-116 Guessability | <= 1e-9 per guess at 100,000 reports | 12 symbols from a 32-symbol alphabet = 2^60 space; 1e5 / 1.15e18 = 8.7e-14 per guess, plus 20 lookups / 10 min | unit test (non-sequential, alphabet) |
@@ -243,7 +250,7 @@ Caption: optimistic concurrency with a conditional update; the first decision st
 | REQ-132 Uploads | Never hangs; progress shown | XHR upload progress (PE); gunicorn timeout 120 s; size checked per file before decode | manual throttled test |
 | REQ-133 Map with 1,000 reports | Usable | No cluster plugin (PM decision). Plain circle markers on the canvas renderer, one per report, at most `MAP_MARKER_CAP` (default 200) newest matching reports, `browse.map.capped` notice; the paginated list is the complete view (ADR-009) | contract test of the cap in WP-009; manual test with `seed_demo --perf 1000` |
 | REQ-140 to 144 i18n | 0 missing ES keys on public pages | Per-app catalogues, English msgids with ui-spec keys as context, English fallback, start-up warning for gaps (ADR-011) | standing coverage test from WP-001 |
-| REQ-150 One command | Usable within 5 min | `docker compose up`; migrations and seed on start | fresh-clone test |
+| REQ-150 One command | Usable within 5 min | `docker compose up --build` on a fresh clone with no `.env`; secrets generated in the volume; migrations and seed on start | fresh-clone smoke test (`devctl smoke`) on a machine with Docker |
 | REQ-151 $0 OSS | No keys | Licence table section 8 | review |
 | REQ-153 OSM policy | Attribution, configurable tile URL, no prefetch | Leaflet attribution control always on, `MAP_TILE_URL` env, no tile caching or seeding | review |
 | REQ-156 Logs | No personal data | Scrub filter, no access log | log inspection |
@@ -266,22 +273,24 @@ All versions are pinned exactly in `uv.lock` by WP-001. Licences are from my kno
 | Mailpit | pinned image tag | MIT | Local test mailbox (SHOULD) | ADR-014 |
 | SQLite | bundled with Python | Public domain | Database | ADR-003 |
 | Dev only: pytest, pytest-django, ruff, mypy, django-stubs, pip-audit, uv | current | MIT / BSD / Apache-2.0 | Tests and quality | ADR-015 |
+| CI tool only: gitleaks (binary, used when installed; stdlib regex scan otherwise) | current | MIT (the `gitleaks-action` wrapper is **not** used: separate licence terms) | Secret scan (SR-154) | ADR-015 |
 | Test only: Playwright for Python, axe-core (vendored JS in `tests/e2e/vendor/`) | current | Apache-2.0, MPL-2.0 | e2e and accessibility scan | ADR-015 |
 
-No GPL or AGPL component. No paid service. No API key.
+No GPL or AGPL component (confirmed by TM-001 section 10 from package knowledge; WP-004 verifies from installed metadata, SR-153). No paid service. No API key. Minimum versions at build time: Django latest 5.2.x (at least 5.2.14), Pillow latest release, gunicorn >= 23.0.0, argon2-cffi latest; `pip-audit` must be clean (SR-151, SR-152).
 
 ## 9. Deployment view (high level; devops-engineer details it)
 
 ```mermaid
 flowchart LR
-  dev(["Developer / CEO laptop"]) -->|"make up = docker compose up --build"| compose
-  subgraph compose["docker compose project"]
+  dev(["Developer / CEO laptop"]) -->|"docker compose up --build (or devctl up)"| compose
+  subgraph compose["docker compose project incident-reporting"]
     web[web :8000] --- worker[worker]
     web --- mailpit[mailpit :8025]
     web --- vol[(appdata volume)]
     worker --- vol
   end
-  dev -->|"make reset = compose down -v, then up"| compose
+  dev -->|"devctl reset = compose down -v, then up"| compose
+  dev -->|"devctl credentials = compose exec web show_demo_credentials"| web
 ```
 
 Caption: the only environment in this delivery is `local`. There is no staging or production (D10, M7 not requested).
@@ -289,19 +298,22 @@ Caption: the only environment in this delivery is `local`. There is no staging o
 | Item | Decision | Owner of detail |
 |---|---|---|
 | Environments | `local` only. `test` = pytest with an in-memory or temp-file SQLite | devops-engineer |
-| Ports | Bound to `127.0.0.1` only (not exposed to the LAN by default). Optional documented override for a phone on the same Wi-Fi | devops-engineer |
+| Ports | `${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8000}` (not exposed to the LAN by default). The documented LAN override (`compose.lan.yaml`) also sets `STAFF_AREA_ENABLED=false`, so staff never sign in over plain LAN HTTP (SEC-007) | devops-engineer |
 | TLS | None locally. Consequence: "Use my location" needs a secure context; it works on `http://localhost` but not on a phone over plain LAN HTTP (it then shows the STORY-005 AC3 message). Optional local TLS proxy is out of scope unless the PM asks | devops-engineer |
-| Start | `web` entrypoint: `migrate`, `check_translations` (warning mode; `compilemessages` already done at build), `seed_demo --if-empty` when `DEMO_MODE=true`, then gunicorn. `worker` waits for `web` healthy | devops-engineer |
-| Reset | `make reset` removes the volume and starts again (STORY-035 AC4) | devops-engineer |
-| Secrets | `SECRET_KEY`, `THROTTLE_HMAC_KEY` and demo passwords from `.env` (gitignored); `.env.example` with placeholders; start-up refuses the placeholder values | devops-engineer |
-| Images | Multi-stage build: builder installs with `uv` and runs `compilemessages` and `collectstatic`; runtime is slim, non-root, read-only root filesystem except `/data` and `/tmp` | devops-engineer |
-| CI | GitHub Actions: lint, typecheck, unit + integration tests, image build, pip-audit, secret scan; e2e job optional | devops-engineer |
+| Start | `web` entrypoint: `bootstrap` (secrets), `migrate`, `check_translations` (warning mode; `compilemessages` already done at build), `seed_demo --if-empty` when `DEMO_MODE=true`, then gunicorn. `worker` waits for `web` healthy, has its own heartbeat healthcheck, and is never scaled beyond one replica | devops-engineer |
+| Reset | `devctl reset` removes the volume (after confirmation) and starts again; this also rotates every generated secret and demo password (STORY-035 AC4) | devops-engineer |
+| Secrets | From the environment if supplied (`.env` is optional and gitignored), otherwise generated on first start into the volume (0600). `.env.example` has placeholders and no password lines. Start-up refuses placeholders, short secrets and equal keys | devops-engineer |
+| Images | Multi-stage build: builder installs with `uv sync --frozen` and runs `compilemessages` and `collectstatic`; runtime is slim, non-root, read-only root filesystem with tmpfs `/tmp`, `cap_drop: ALL`, `no-new-privileges`, memory and pid limits, log rotation | devops-engineer |
+| CI | Local-first: `devctl ci` runs lint, types, tests, translation check, offline-asset and `.env.example` checks, secret scan, image build and non-root check, smoke with log capture, `pip-audit`, licence report. `ci.yml` is a thin wrapper (it runs only after a push, which needs CEO approval) | devops-engineer |
+| Prerequisites | Docker Engine or Desktop with Compose >= 2.24 (`env_file` `required: false`); internet for the first build only; host Python 3.12+ only for the optional `devctl` helper | devops-engineer |
 
 ## 10. Security, data and ops hooks (for the specialist reviews in parallel)
 
+**Status 2026-12-08:** all three reviews are done (TM-001 and SECREQ-001, DBREV-001, DEVOPS-001). Their answers to the questions below are applied; the resolutions are in section 13. The tables below are kept as the review record.
+
 ### 10.1 For the security-engineer (threat model, `project/security/threat-model.md`)
 
-Initial threat sketch to deepen with STRIDE; each row names the design control and what to check.
+Initial threat sketch to deepen with STRIDE; each row names the design control and what to check. Answers: TM-001 section 9.
 
 | # | Element / flow | STRIDE | Threat | Design control | Please review |
 |---|---|---|---|---|---|
@@ -392,9 +404,99 @@ Also requested: dependency licence and CVE review of section 8, the decision on 
 | R3 | OSM tile server blocks or throttles demo traffic | Map blank | Text location path always works; `MAP_TILE_URL` can point elsewhere (needs M3 if it is a new service) | devops-engineer |
 | R4 | Geolocation unavailable on phones over plain HTTP | "Use my location" fails on LAN demos | Documented; graceful error path; optional TLS later | devops-engineer |
 | R5 | Pillow CVEs in image decoders | Security | Pin and audit; limit formats to JPEG/PNG/WebP via `formats=` argument; pixel cap | security-engineer |
-| R6 | Per-account lockout can be abused to lock staff out | Availability of moderation | Accept for the prototype or switch to per-account + per-IP throttling without hard lock (security review T1) | security-engineer, CEO |
+| R6 | ~~Per-account lockout can be abused to lock staff out~~ **Resolved** by option B (lock per email and network, cross-network alert only; PM decision 2026-12-08, ADR-005). Residual: Low | - | - | - |
 | R7 | Django 5.2 LTS needs Python 3.10 to 3.13; Python 3.14 not supported | None now | Pin 3.12 | devops-engineer |
 | R8 | Spanish strings are drafts | Quality | AS-13 native review before outside demos | PM |
 | R9 | 13 Django apps, stub views and template slots for file ownership | Some boilerplate and a hand-over discipline | Generated once in WP-001; stubs and slots listed in work-packages.md 6; `test_no_stubs_left` in WP-015 | software-architect |
 | R11 | 15 MUST packages, 7 on the critical path | Schedule | Waves allow up to 5 packages in parallel; WP-001, WP-003, WP-007 and WP-012 have pre-defined split lines | PM |
-| R10 | Debt: no MFA, no field encryption, no backups, no TLS | Not production-ready | Listed in final report; required before any real use | PM |
+| R10 | Debt: no MFA, no field encryption, no backups, no TLS, references stored in plain text (DBREV R-4), secrets in the data volume, Pillow in the web process | Not production-ready | Listed in final report; required before any real use | PM |
+| R12 | Docker daemon not verified in the build sandbox (DEVOPS-001 section 7) | Image, compose and smoke steps may only be checked statically during the build | `devctl ci` reports `SKIPPED (no docker)` loudly; smoke and image checks run on a machine with Docker before the CEO sees the prototype; the final report states whether they ran | devops-engineer, PM |
+| R13 | Inside Docker every client shares one network address (SEC-005) | Per-network limits are global locally; a load test or several testers can trip them | Documented; QA and perf runs raise limits through env (SR-083); `TRUSTED_PROXY_HOPS` before any exposure | QA, devops-engineer |
+| R14 | Review additions grow WP-001 (L+), WP-002 and WP-004 (M+) | Schedule | WP-001 split A/B recommended; critical path unchanged | PM |
+| R15 | Compose `env_file` `required: false` needs Compose >= 2.24 | Older Docker installs fail without `.env` | Prerequisite documented; fallback: `devctl init` creates an empty `.env` | devops-engineer |
+
+## 13. Review resolutions (2026-12-08)
+
+PM decisions applied without reopening: (a) R6 option B; (b) demo credentials generated on first start into the volume, shown only by a credentials command; (c) `location_text` nulled at anonymisation; (d) everything else applied, trade-offs resolved to the lowest-risk local option (marked **TO**).
+
+### 13.1 Security (TM-001, SECREQ-001)
+
+| Finding | Resolution | Where |
+|---|---|---|
+| SEC-001 (High) upload body not capped | Three layers: `BodySizeLimitMiddleware` first (413 before reading, 411 without length), `CappedUploadHandler` + memory handler only (nothing on disk, 10 MiB per-file skip), Django file/field count limits; tmpfs `/tmp` 64 MiB. **Closed in design** | ADR-007; contracts 1, 3.1, 4.3, 9.2, 9.4, 11; WP-001, WP-005, WP-004 |
+| SEC-002 decode and staging exhaustion | `UPLOAD` scope 30 files/h, decode semaphore 2, hash semaphore 2, pixel check before `load()`, JPEG `draft()`, frame 0, staging quota 1 GiB (503), `mem_limit` | ADR-007, ADR-008; contracts 4.3, 11; WP-003, WP-005, WP-007, WP-010, WP-004 |
+| SEC-003 enumeration through lockout | Failure counters per (email, network) for every submitted email; lockout columns dropped; identical sequences tested | ADR-005, ADR-008; data-model 4.1, 4.8; contracts 5, 9.3; WP-003, WP-010 |
+| SEC-004 targeted lockout (R6) | Option B (PM decision a): lock per email and network; cross-network counter alerts only | ADR-005; WP-010 |
+| SEC-005 one address inside Docker | `TRUSTED_PROXY_HOPS` (default 0); documented global-limit behaviour; QA raises limits; smoke test records it | ADR-008; contracts 11; WP-003, WP-004; risk R13 |
+| SEC-006 staged-token traversal | Format `^[0-9a-f]{32}$` and draft membership before any file-system call; path containment assert; strict URL converters | ADR-006, ADR-007; contracts 1, 4.3, 9.4, 10; WP-005, WP-006, WP-007 |
+| SEC-007 LAN clear text | LAN override sets `STAFF_AREA_ENABLED=false` (staff 404); runbook warning | ADR-004, ADR-005; contracts 1, 11; WP-001, WP-004 |
+| SEC-008 demo credentials | PM decision b: `bootstrap.py` generates secrets and demo passwords into `/data` (0600); `show_demo_credentials` via `compose exec`; no password variables at all (**TO**: stricter than SR-021, which allowed env-supplied passwords); fresh clone runs without `.env`; `devctl init` never generates secrets on the host | ADR-004; contracts 11, 13; data-model 7; WP-001, WP-004, WP-015 |
+| SEC-009 PII in logs | Handler-level filter, extended keys, regex masks, URL names, scrubbed exceptions, gunicorn through the same handler | contracts 14; WP-001, WP-004 |
+| SEC-010 drafts outlive 24 h, unthrottled | 24 h from `created_at` enforced by the wizard; **TO**: a light `DRAFT` scope (60/h) rather than counting drafts against `UPLOAD` | ADR-006, ADR-008; contracts 4.1; WP-006 |
+| SEC-011 911 text | `tel:911` and "911" are template constants; `save_texts` requires "911" | data-model 4.3; contracts 5; WP-001, WP-019 |
+| SEC-012 OSM sees IP and area | Accepted with a privacy-notice statement (CHANGE REQUEST to the BA, STORY-018) | WP-008 |
+| SEC-013 real-use drift | Start-up refuses `DEMO_MODE=false` without `COOKIE_SECURE=true` or with active `seed_demo` accounts | ADR-004, ADR-005; WP-001, WP-015 |
+| SEC-014 append-only by code only | SQLite `BEFORE UPDATE` triggers on all three tables | ADR-012; data-model 4.12; WP-002 |
+| SEC-015 container hardening | `cap_drop`, `no-new-privileges`, `mem_limit`, `pids_limit`, tmpfs, pinned tags, CI least privilege | ADR-004; WP-004 |
+| SEC-016 CSV exports the reference | Export `public_id` (CHANGE REQUEST to the BA, STORY-038 AC1) | WP-020 |
+| TM-001 T1-T18 answers | Applied: resolver-based deny test with marker (T3), processing stays in web (T4), `no-cache` + check before 304 (T5), extra privacy markers (T6), IP rotation accepted (T7), no global ceiling (T8), CSP additions (T9), triggers (T10), scrub list (T11), MFA deferred to real use (T2, R10) | ADR-005, ADR-007, ADR-008; contracts 7, 14; WP-001, WP-003 |
+| SECREQ-001 SR-010 to SR-156 | Every SR id assigned to a work package or QA | work-packages.md sections 0, 4 and 9 |
+| SECREQ-001 section 16 proposed ACs | CHANGE REQUESTs for the business-analyst (STORY-019 AC3/AC8/AC9, STORY-008 AC7/AC8, STORY-018, STORY-033, STORY-035, STORY-038) | PM routes |
+
+### 13.2 Database (DBREV-001)
+
+| Finding / change | Resolution | Where |
+|---|---|---|
+| 1 (D-01) location CHECK vs redaction | CHECK C2 kept; empty location text on a report without a pin stores `REDACTED_PLACEHOLDER` (**TO**: placeholder instead of refusing, so a privacy redaction is never blocked) | data-model 4.4; contracts 5, 9.5 |
+| 2 (D-02) placeholder length | `REDACTED_PLACEHOLDER` = "[removed by a moderator]" (24 chars) | contracts 9.2 |
+| 3 (D-03) duplicate link | CHECK C6; no "DUPLICATE implies link" CHECK; reverse-rejection and reopen clear `duplicate_of_id` | data-model 4.4; ADR-012; contracts 5, 9.5 |
+| 4 (D-04) anonymised invariant | CHECK C8 (also covers `location_text`); `ReportLocked` 409 on location/email edits | data-model 4.4; ADR-012; contracts 3.1, 5 |
+| 5 (D-06) lengths | `Length` CHECKs everywhere, exact lengths, no empty strings | data-model 0, 4 |
+| 6 (D-07) JSON | `JSONField`; key allow-list in `record_event` | data-model 4.5; contracts 9.3 |
+| 7 (D-08) county box | Global coordinate ranges; polygon in code | data-model 4.4 |
+| 8 (D-08b) event and status checks | Actor coupling, `to_status` required for `STATUS_CHANGED`, published needs `published_at`, `email = lower(email)` + plain UNIQUE | data-model 4.1, 4.4, 4.5 |
+| 9 (D-08e) singletons | Partial unique on `is_fallback`; last-admin and last-category checks inside the write's `atomic()`; PostgreSQL lock note | data-model 0, 4.2; ADR-003 |
+| 10 (D-08d) reserved word, run checks | `trigger_kind`; RUNNING iff no `finished_at`; partial unique RUNNING index | data-model 4.9 |
+| 11 (D-08f) env in migrations | Migration inserts 12; effective value = admin-saved value, else `RETENTION_MONTHS_DEFAULT` (**TO**: read at run time, never written to the table, so no start-up write and no new command) | data-model 4.3; contracts 9.3, 11 |
+| 12 (D-08c) FK indexes | Explicit `db_index` per FK, `idx_` names | data-model 6 |
+| 13 (D-09) retention scan | Predicate `submitted_at < cutoff AND anonymised_at IS NULL`; partial index | data-model 6; ADR-013 |
+| 14 (D-10) map index | Point index and "group by" dropped; map = browse query with cap | data-model 6 |
+| 15 (C-1) ABA | `expected_changed_at` hidden field; `Expected` dataclass | ADR-012; contracts 1, 5, 9.5 |
+| 16 (C-2) | `ATOMIC_REQUESTS=False`; PRAGMAs via `init_command` | ADR-003 |
+| 17 (C-4) throttle upsert | `F()` update, create, one retry; no raw SQL | data-model 4.8; ADR-008 |
+| 18 (C-5, C-6) | C-5 obsolete (lockout columns dropped by R6 B; lock counters use the C-4 pattern); C-6 overlap guard applied | data-model 4.8, 4.9; ADR-013 |
+| 19 (D-05) select and act in one transaction | Applied with status and `anonymised_at` re-checks | ADR-013; contracts 9.6; WP-014 |
+| 20 (R-1, M4) `location_text` at anonymisation | PM decision c: set NULL. Listed as an M4 item in `approval-summary.md` | ADR-013; data-model 4.4, 5 |
+| 21 (R-3) checkpoint and `secure_delete` | `init_command` on every process; hourly checkpoint with result check; residue test in WP-002 | ADR-003, ADR-013; WP-002, WP-014 |
+| 22 (R-5, R-6, R-8) | Mailbox and orphan files listed as prototype debt; confirm pages with counts (run now and period change); drafts "about 25 h" | data-model 5; contracts 2.2, 5; WP-014, WP-019 |
+| 23 (S-1) seed vs start-up retention | Old seed reports at `cutoff + 10 days`; `--include-expired`; retention tested with factories | data-model 7; contracts 13; WP-015 |
+| 24 (S-2 to S-4) | Historical models, idempotent by natural key, reverse function, `ensure_reference_data()`, injected clock (no `auto_now`), synthetic data, outer `atomic()` for `--perf`. **TO** for S-4: references and public ids always from `secrets`, never seeded (not guessable even in demo mode) | data-model 0, 7; ADR-006; WP-002, WP-015 |
+| 25 constraints in `0001`, migration order | Applied | data-model 0 |
+| C-3 check-then-act | CHECK backs the map-point precondition; `IntegrityError` mapped to the 400 | ADR-012; contracts 9.5 |
+| C-7 two containers on one WAL | Same named volume read-write, one worker, only web migrates | ADR-003; WP-004 |
+| C-8 session saves | `SESSION_SAVE_EVERY_REQUEST` off | ADR-005 |
+| R-2 events of anonymised reports | Test scans them (WP-014) | WP-014 |
+| R-4 plain-text reference | Accepted locally; HMAC before real use | ADR-006; risk R10 |
+| R-7 UTC compare | Stated (`USE_TZ=True`, UTC text sorts) | data-model 0 |
+| Q1-Q7 | All answered and applied (PRAGMAs, CHECKs, triggers yes, indexes, PostgreSQL job as COULD, notes deleted at anonymisation, `staff.0001` review) | data-model 8 |
+| WP-002 corrections 1-3 | `staff/migrations/0002_append_only_trigger.py` added to WP-002; PostgreSQL CI job removed (COULD after WP-004); residue, PRAGMA, run-guard, invariant, `ensure_reference_data()` tests added | WP-002 |
+
+### 13.3 Ops (DEVOPS-001)
+
+| Issue | Resolution | Where |
+|---|---|---|
+| 1 secrets break one command | Superseded by PM decision b: generation inside the volume by the web entrypoint; no `.env` needed; `devctl init` only copies `.env.example` (no host-side secrets). CHANGE REQUEST answered: a host-side init is not needed | ADR-004; contracts 11; WP-001, WP-004 |
+| 2 no `make` on Windows | `scripts/devctl.py`, Makefile as wrapper, raw commands documented | ADR-004; WP-004 |
+| 3 CRLF entrypoints | `.gitattributes` in WP-001 (CHANGE REQUEST accepted) | WP-001 |
+| 4 read-only rootfs | tmpfs `/tmp`, `--worker-tmp-dir /dev/shm`, `PYTHONDONTWRITEBYTECODE` | ADR-004; WP-004 |
+| 5 volume ownership | `/data` owned by uid 10001 in the image | WP-004 |
+| 6 WAL across containers | Named volume only, never `:ro`, one worker, only web migrates | ADR-003; WP-004 |
+| 7 healthchecks | Python `urllib`; image `/healthz`, compose `/readyz` with start period | ADR-004; WP-004 |
+| 8 worker health | `run_worker` heartbeat file (CHANGE REQUEST accepted for WP-014); WP-001 stub also touches it, so WP-004 adds the healthcheck from the start | ADR-013; contracts 13; WP-001, WP-004, WP-014 |
+| 9 start order | `depends_on` healthy, `stop_grace_period`, `init: true` | WP-004 |
+| 10 Mailpit | Pinned tag, version check off, `MP_MAX_MESSAGES`, no volume, no `depends_on` | ADR-004; WP-004, WP-016 |
+| 11 ports and LAN | `WEB_BIND`/`WEB_PORT` listed as compose-only variables (CHANGE REQUEST accepted); LAN override with `STAFF_AREA_ENABLED=false` | contracts 11; WP-004 |
+| 12 destructive commands | Fixed project name; smoke in its own project; reset confirmation | ADR-004; WP-004 |
+| 13 log growth | json-file rotation 10m x 3 | ADR-004; WP-004 |
+| 14 host Python 3.13 | Tests always through `uv run` on 3.12; CI version check | WP rules (section 0); WP-004 |
+| Section 5 CI outline | Adopted as `devctl ci`; `ci.yml` thin wrapper | WP-004 |

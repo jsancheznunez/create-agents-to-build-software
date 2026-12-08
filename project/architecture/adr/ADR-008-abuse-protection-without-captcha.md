@@ -4,7 +4,7 @@ title: Abuse protection without CAPTCHA (hashed-network throttle, honeypot, mini
 status: PROPOSED
 owner: software-architect
 updated: 2026-12-08
-links: [ARCH-001, DATA-001, ADR-005, ADR-006, STORY-011, STORY-012, STORY-019, REQ-010, REQ-105, REQ-122, AS-05, AS-06]
+links: [ARCH-001, DATA-001, TM-001, SECREQ-001, SEC-002, SEC-003, SEC-004, SEC-005, SEC-010, DBREV-001, ADR-004, ADR-005, ADR-006, ADR-007, STORY-011, STORY-012, STORY-019, REQ-010, REQ-105, REQ-122, AS-05, AS-06]
 ---
 # ADR-008: Abuse protection without CAPTCHA (hashed-network throttle, honeypot, minimum time)
 
@@ -33,12 +33,28 @@ We will use **option A**, in `core/throttle.py` (interface in `contracts.md` sec
 
 | Item | Rule |
 |---|---|
-| Network key | IPv4: the full address. IPv6: the /64 prefix. Taken from `REMOTE_ADDR` (no proxy in front locally; `X-Forwarded-For` is ignored) |
-| Stored key | `HMAC-SHA256(THROTTLE_HMAC_KEY, scope + "|" + network)`, hex. The raw address is never written to the DB or to logs |
-| Windows | `SUBMIT` 5 per 3600 s; `LOOKUP` 20 per 600 s; `SIGNIN_IP` 20 per 900 s. Values come from environment settings (`contracts.md` section 11) |
-| Counting | `INSERT ... ON CONFLICT (scope, key_hash, window_start) DO UPDATE SET count = count + 1`, in its own short transaction, before the protected action runs |
-| Purge | The worker deletes rows whose `window_start` is older than 24 h, every hour |
-| Over the limit | Submit: the review page is re-rendered with status 429 and "Too many reports from your connection. Please try again later."; the draft is kept. Lookup: 429 with "Too many lookups. Please try again in a few minutes." Sign-in: 429 with the generic lockout message |
+| Network | `core.throttle.network_of(request)`. With `TRUSTED_PROXY_HOPS = 0` (default): `REMOTE_ADDR`, and `X-Forwarded-For` is ignored. With `n > 0`: the n-th address from the right of `X-Forwarded-For` (each trusted proxy appends one entry, so entries further left are client-controlled and ignored); a missing or malformed header falls back to `REMOTE_ADDR`. IPv4: the full address; IPv6: the /64 prefix (SEC-005, SR-016). Setting it above 0 is required before any non-local exposure behind a proxy |
+| Stored key | `HMAC-SHA256(THROTTLE_HMAC_KEY, <scope> + "|" + <parts>)`, hex (64). The raw address or email is never written to the DB or to logs. `THROTTLE_HMAC_KEY` must differ from `SECRET_KEY` (SR-011) |
+
+Scopes (all values from env, `contracts.md` section 11; checked **before** the expensive or protected action, SR-080):
+
+| Scope | Key parts | Limit (default) | Counted | Over the limit |
+|---|---|---|---|---|
+| `SUBMIT` | network | 5 / 3600 s | Each submit POST that passes the honeypot and time checks | 429 review page `review.limit`, draft kept |
+| `LOOKUP` | network | 20 / 600 s | Each non-empty lookup POST | 429 `lookup.limit` |
+| `DRAFT` (new, SEC-010) | network | 60 / 3600 s | Each new draft created by `GET /report/check` | 429 check page `review.limit`, nothing created |
+| `UPLOAD` (new, SEC-002) | network | 30 files / 3600 s | Each file received at step 3, before decoding (amount = files) | 429 step 3 `details.photos.limit`, draft and staged photos kept |
+| `SIGNIN_IP` | network | 20 / 900 s | Each sign-in POST | 429 generic "Too many attempts. Try again later." |
+| `SIGNIN_ACCT` (new, R6 B) | lower(trim(email)), network | 5 / 900 s | Each failed sign-in, **for every submitted email** | At the limit a `SIGNIN_LOCK` row is written |
+| `SIGNIN_LOCK` (new) | as `SIGNIN_ACCT` | lock 900 s from `window_start` | - | 429 generic, even with the right password |
+| `SIGNIN_ACCT_ALL` (new) | lower(trim(email)) | 50 / 86400 s | Each failed sign-in | No lock: `signin_attack_suspected` log and account event (ADR-005) |
+
+| Item | Rule |
+|---|---|
+| Counting | ORM only, in one short `atomic()`: `update(count=F("count") + n)`; if 0 rows, `create`; one retry on `IntegrityError` (DBREV-001 C-4). No raw `ON CONFLICT` SQL |
+| Purge | The worker deletes rows whose `window_start` is older than 24 h, every hour (SR-081) |
+| Docker behaviour (SEC-005) | With ports published on `127.0.0.1`, Docker presents one gateway address for every client, so every per-network limit is **global on the laptop**. Accepted for the local demo and documented; the QA test plan and the perf script raise the limits through env (SR-083); WP-004's smoke test records the observed address behaviour |
+| No global ceiling | No hard all-network ceiling on submit (TM-001 T8): it would turn spam into a denial of service for everyone. `rate_limited` is logged; revisit before exposure |
 | Honeypot | The review form has a text input `website`, hidden with a CSS class (`display: none` in the stylesheet, so screen readers do not announce it), `tabindex="-1"`, `autocomplete="off"`. If it is filled in: no report is created, and the person is redirected to a normal-looking confirmation with a random reference that is not stored (STORY-011 AC2) |
 | Minimum time | Submit within `MIN_SUBMIT_SECONDS` (default 5) of the draft's creation is treated like a filled honeypot. No person can finish four steps in 5 s |
 | Logging | Rate-limit hits are logged at `warning` with the scope only (no address, no hash) |
@@ -47,5 +63,6 @@ We will use **option A**, in `core/throttle.py` (interface in `contracts.md` sec
 
 - Positive: invisible to people; nothing personal stored with reports; nothing to configure.
 - Negative: many people behind one shared address (NAT, campus Wi-Fi) share the limit. Acceptable for a prototype; the values are configurable.
-- Negative: an attacker who rotates addresses bypasses the limits. The security-engineer decides whether a global ceiling is needed (overview section 10.1, T8).
-- Negative: the HMAC key must stay secret, or the hashes of IPv4 addresses could be brute-forced. It comes from `.env` and start-up refuses the placeholder value.
+- Negative: an attacker who rotates addresses bypasses the limits. Accepted (TM-001 T7, T8): references are 2^60, and a global ceiling would harm everyone.
+- Negative: the HMAC key must stay secret, or the hashes of IPv4 addresses (and typed emails in the sign-in scopes) could be brute-forced. It comes from `.env` or is generated per install into the data volume with mode 0600 (ADR-004); start-up refuses placeholders and a key equal to `SECRET_KEY`.
+- Follow-up: WP-003 (`core.throttle` with all scopes, `network_of`, `TRUSTED_PROXY_HOPS`), WP-006 (`DRAFT`), WP-007 (`SUBMIT`, `UPLOAD`), WP-008 (`LOOKUP`), WP-010 (sign-in scopes), WP-014 (purge).

@@ -3,7 +3,7 @@ id: PROC-001
 title: Report lifecycle, submission and moderation processes
 status: IN_REVIEW
 owner: business-analyst
-updated: 2026-12-06
+updated: 2026-12-08
 links: [PRD-001, REQ-003, REQ-016, REQ-017, REQ-018, REQ-024, REQ-028, STORY-003, STORY-012, STORY-016, STORY-010, STORY-021, STORY-024, STORY-030, STORY-034]
 ---
 # Business processes
@@ -112,8 +112,8 @@ flowchart TD
   B -- No --> Z([Nothing changes])
   B -- Yes --> C{Status}
   C -- "REJECTED or SUBMITTED" --> D[Delete the report, its photos and history]
-  C -- "APPROVED, IN_PROGRESS, RESOLVED or CLOSED" --> E["Delete email, all photos and exact location. Keep the rounded location, moderated text, category, dates and status history"]
+  C -- "APPROVED, IN_PROGRESS, RESOLVED or CLOSED" --> E["Delete email, all photos, exact location and location description. Keep the rounded location, moderated description, category, dates and status history"]
   E --> F[Record 'anonymised by retention' in history]
 ```
 
-Caption: what happens to a report when it passes the retention period (default 12 months, AS-07). An administrator can also start the run by hand for the demo (STORY-034).
+Caption: what happens to a report when it passes the retention period (default 12 months, AS-07). An administrator can also start the run by hand for the demo (STORY-034). The location description is deleted because it can hold an exact address (PM decision 2026-12-08, PRD 10.2).

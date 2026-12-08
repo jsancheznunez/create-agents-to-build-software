@@ -53,6 +53,8 @@ Standing tests that every later package must keep green:
 
 Commands (Makefile, WP-004): `make lint` (`ruff check . && ruff format --check .`), `make typecheck` (`mypy src`), `make test` (`pytest tests/unit tests/integration`), `make test-e2e`, `make audit` (`pip-audit`).
 
+Addendum 2026-12-08 (DEVOPS-001 section 5, SECREQ-001 SR-151 to SR-155): every command is also a `scripts/devctl.py` subcommand (Windows has no `make`), and `devctl ci` chains them. Secret scan: the MIT-licensed `gitleaks` binary when installed (CI tool only, not a Python dependency; the `gitleaks-action` wrapper is not used), otherwise a stdlib regex scan. `pip-audit` fails on any known vulnerability. Tests always run on the pinned Python 3.12 through `uv run`. New standing tests: resolver-based deny-by-default with the decorator marker, grep tests (`csrf_exempt`, `|safe`/`mark_safe`, raw SQL, `innerHTML`), and the end-to-end log privacy check (WP-015).
+
 ## Consequences
 
 - Positive: the NFRs that are easiest to break silently are guarded by tests from the first package on.
