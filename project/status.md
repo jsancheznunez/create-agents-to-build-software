@@ -25,7 +25,9 @@ Overall: GREEN - steps 1-4 done; APR-001..003 approved under CEO delegation; bui
 | DB / security / devops reviews | specialists | DONE | applied |
 | APR M1/M4/M6 | project-manager | DONE | project/approvals/ |
 | Backlog and sprints | project-manager | DONE | project/backlog.md (TASK-001..020; 15 MUST), sprints 1-2 |
-| Build TASK-001..015 | software-developer et al. | TODO | see backlog.md |
+| TASK-001 skeleton (A+B) | software-developer | DONE (review pending, batched) | commit 9f7c6a9; 734 tests pass on py3.13 |
+| TASK-002+003 data model and domain core | software-developer | IN_PROGRESS | one run |
+| TASK-005..009 public side; TASK-010..014 staff side; TASK-004+015 packaging and seed | software-developer | TODO | lean plan: 3 larger runs, one batched code review, then QA |
 
 ## Approvals
 | APR | Type | Subject | Status | Decided |
@@ -42,6 +44,8 @@ Overall: GREEN - steps 1-4 done; APR-001..003 approved under CEO delegation; bui
 | ISS-003 | Medium | Legal/records/retention | Open: prototype only, accepted risk, final report |
 | ISS-004 | Low | Geocoder/OSM external service | Resolved by assumption: no geocoder |
 | ISS-005 | Low | 311 facts partly verified | Open: human check before outside demo |
+| ISS-006 | Low | uv denied; tests on host Python 3.13 | Mitigated, in final report |
+| ISS-007 | Low | Leaflet 1.9.3 vendored instead of 1.9.4 | Mitigated, in final report |
 
 ## Decisions log
 | Date | Decision | By |
@@ -53,6 +57,9 @@ Overall: GREEN - steps 1-4 done; APR-001..003 approved under CEO delegation; bui
 
 ## Pending small items
 - UX: stale UQ-01 line in ux-flows.md; Spanish for NEW strings in contracts section 15 (developers add them).
+
+## Lean plan (usage budget limited, CEO instruction via main session)
+Fewer, larger tasks: (1) TASK-002+003, (2) public side TASK-005,006,007,008,009, (3) staff side TASK-010..014, (4) TASK-004 packaging + TASK-015 seed. One batched code review of the whole build, QA + security, one fix round, docs. Optional TASK-016..020 not built.
 
 ## Next up
 Sprint 1 build: TASK-001, then TASK-002 + TASK-004, TASK-003, then wave 3. Shared tree, integration branch incident-app-work, no push.

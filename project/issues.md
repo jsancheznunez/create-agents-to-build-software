@@ -54,3 +54,8 @@
 - Problem: ADR-015 / ops review issue 14 pin Python 3.12 via uv. The sandbox denies `uv`; the host has Python 3.13.
 - Options: 1. Allow uv (not possible here). 2. A pip virtualenv on host Python 3.13 outside the repo (/tmp/claude-0/s/798752103250/venv) with Django 5.2.x, pinned by a `requirements.lock` generated with pip freeze; `requires-python >=3.12`. 3. Skip tests (rejected).
 - Resolution: option 2. Tests run on Python 3.13, not 3.12; uv.lock is not produced. Docker image should still use 3.12, which stays unverified. Reported in the final report.
+
+### ISS-007 - Leaflet 1.9.4 could not be downloaded (opened 2026-12-08)
+- Status: MITIGATED
+- Problem: curl/npm downloads are refused in the sandbox; ADR-009 specifies Leaflet 1.9.4 vendored.
+- Resolution: Leaflet 1.9.3 (BSD-2) copied from the django-leaflet wheel on PyPI into the vendor directory. Same API for our use; replace with 1.9.4 when network allows. Listed in the final report.
