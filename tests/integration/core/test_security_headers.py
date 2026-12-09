@@ -39,7 +39,7 @@ def test_sr030_a_staff_page_has_the_headers(client: Client, moderator: StaffUser
     client.force_login(moderator)
     response = client.get("/staff/queue")
     assert_html_headers(response)
-    assert response["Referrer-Policy"] == "no-referrer"
+    assert response["Referrer-Policy"] == "same-origin"
     assert response["Cache-Control"] == "no-store"
 
 
@@ -73,7 +73,7 @@ def test_sr031_json_responses_have_nosniff_and_no_csp(client: Client) -> None:
 
 def test_sr032_sr033_lookup_is_not_cached_and_sends_no_referrer(client: Client) -> None:
     response = client.get("/lookup")
-    assert response["Referrer-Policy"] == "no-referrer"
+    assert response["Referrer-Policy"] == "same-origin"
     assert response["Cache-Control"] == "no-store"
 
 
@@ -118,3 +118,26 @@ def test_the_csp_follows_the_configured_tile_origin(client: Client, settings: An
     settings.MAP_TILE_CSP_SOURCE = "https://*.tiles.example.net"
     csp = client.get("/about")["Content-Security-Policy"]
     assert "img-src 'self' data: https://*.tiles.example.net;" in csp
+
+
+@pytest.mark.django_db
+def test_bug003_staff_sign_in_post_passes_csrf_with_a_browser_origin(moderator: StaffUser) -> None:
+    """BUG-003 regression: a real browser sends its Origin on the sign-in POST.
+
+    With `Referrer-Policy: no-referrer` browsers sent `Origin: null` and Django rejected the form,
+    so no moderator could sign in. The page must allow a same-origin Origin header.
+    """
+    from django.conf import settings
+
+    browser = Client(enforce_csrf_checks=True)
+    page = browser.get("/staff/sign-in")
+    assert page["Referrer-Policy"] != "no-referrer"
+    token = browser.cookies[settings.CSRF_COOKIE_NAME].value
+    origin = settings.CSRF_TRUSTED_ORIGINS[0]
+    response = browser.post(
+        "/staff/sign-in",
+        {"csrfmiddlewaretoken": token, "email": "nobody@example.org", "password": "wrong"},
+        HTTP_ORIGIN=origin,
+        HTTP_HOST=origin.split("://", 1)[1],
+    )
+    assert response.status_code != 403

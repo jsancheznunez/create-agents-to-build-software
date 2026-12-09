@@ -51,10 +51,10 @@ def test_sr031_nosniff_is_on_every_response_but_csp_only_on_html(content_type: s
 @pytest.mark.parametrize(
     ("path", "referrer"),
     [
-        ("/lookup", "no-referrer"),
-        ("/staff/queue", "no-referrer"),
-        ("/staff/", "no-referrer"),
-        ("/unsubscribe/" + "a" * 32, "no-referrer"),
+        ("/lookup", "same-origin"),
+        ("/staff/queue", "same-origin"),
+        ("/staff/", "same-origin"),
+        ("/unsubscribe/" + "a" * 32, "same-origin"),
         ("/", "strict-origin-when-cross-origin"),
         ("/report/where", "strict-origin-when-cross-origin"),
         ("/reports", "strict-origin-when-cross-origin"),

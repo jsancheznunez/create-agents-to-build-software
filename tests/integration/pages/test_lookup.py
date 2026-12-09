@@ -169,7 +169,7 @@ def test_the_reference_is_never_in_a_url_and_the_form_posts() -> None:
 
 def test_sr032_sr033_the_result_page_has_no_referrer_and_no_store() -> None:
     response = look_up(make_report().reference)
-    assert response["Referrer-Policy"] == "no-referrer"
+    assert response["Referrer-Policy"] == "same-origin"
     assert response["Cache-Control"] == "no-store"
 
 

@@ -10,7 +10,10 @@ from django.http import HttpRequest, HttpResponseBase
 PERMISSIONS_POLICY = "geolocation=(self), camera=(), microphone=(), payment=(), usb=()"
 HSTS_VALUE = "max-age=31536000"
 REFERRER_DEFAULT = "strict-origin-when-cross-origin"
-REFERRER_NONE = "no-referrer"
+# "same-origin", not "no-referrer": with no-referrer, browsers send `Origin: null` on form POSTs and
+# Django's CSRF origin check rejects them (BUG-003: staff sign-in and report lookup were unusable in
+# real browsers). same-origin still sends no referrer to any other site.
+REFERRER_NONE = "same-origin"
 
 NO_STORE_PREFIXES = ("/report", "/lookup", "/staff", "/unsubscribe")
 NO_REFERRER_PREFIXES = ("/lookup", "/staff", "/unsubscribe")

@@ -1,5 +1,5 @@
-{% load i18n %}{# Language buttons inside a step form. They come AFTER the primary button in the page, so
-   pressing Enter in a field submits "Continue" and never switches the language. #}
+{% load i18n %}{% comment %}Language buttons inside a step form. They come AFTER the primary button in the page, so
+   pressing Enter in a field submits "Continue" and never switches the language.{% endcomment %}
 {% get_available_languages as LANGUAGES %}<div class="wizard-language" role="group" aria-label="{% translate 'Language' context 'lang.label' %}">
 {% for code, name in LANGUAGES %}<button type="submit" name="switch_language" value="{{ code }}" lang="{{ code }}" class="link-button" formnovalidate{% if code == LANGUAGE_CODE %} aria-current="true"{% endif %}>{{ name }}</button>
 {% endfor %}</div>
