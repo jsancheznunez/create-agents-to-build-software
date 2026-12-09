@@ -101,9 +101,11 @@ def create_account(
     actor_id: int | None,
     *,
     now: datetime | None = None,
+    source: str | None = None,
 ) -> int:
     """Create an account that can sign in at once. Returns its id.
 
+    ``source`` is a short non-personal tag stored in the CREATED event (``seed_demo``, SEC-013).
     Raises ``DuplicateEmailError`` and Django's ``ValidationError`` (password rules, name, email).
     """
     now = now or timezone.now()
@@ -116,7 +118,10 @@ def create_account(
                 account = StaffUser.objects.create_user(
                     clean_email, clean_name, password=password, role=clean_role
                 )
-            _record(account, AccountEventType.CREATED, actor_id, now, {"role": clean_role.value})
+            details: dict[str, object] = {"role": clean_role.value}
+            if source:
+                details["source"] = source
+            _record(account, AccountEventType.CREATED, actor_id, now, details)
     except IntegrityError:
         raise DuplicateEmailError from None  # a concurrent create won (UNIQUE email)
     return account.pk

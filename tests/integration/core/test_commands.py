@@ -43,8 +43,11 @@ def test_show_demo_credentials_fails_when_demo_mode_is_off(settings: Any, tmp_pa
         run("show_demo_credentials")
 
 
-def test_seed_demo_stub_exits_zero_and_says_it_is_not_built() -> None:
-    assert "not built yet" in run("seed_demo", "--if-empty")
+def test_seed_demo_is_the_real_command_not_the_stub() -> None:
+    from incident_reporting.demo.management.commands.seed_demo import Command
+
+    assert "not built yet" not in Command.help
+    assert "DEMO_MODE" in Command.help
 
 
 @pytest.mark.django_db

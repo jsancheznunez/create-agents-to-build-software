@@ -1,0 +1,403 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: incident-reporting\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Report wizard (ui-spec 6.2, 6.3, 6.5, 6.6, 6.11, wireframes PUB-02 to PUB-07).
+# Draft by the design team: needs native-speaker review before any demo outside the team (UQ-03).
+# Keys without a ui-spec row are NEW and need the designer's confirmation: where.h1, details.h1,
+# review.h1, review.label.*, done.title, done.browse, cancel.*, err.413, err.413.title,
+# details.photos.busy, details.photos.limit, details.uploading, details.date.invalid,
+# review.described, details.photos.alt, details.photos.count, common.newtab, common.too_long.
+
+msgctxt "cancel.discard"
+msgid "Discard"
+msgstr "Descartar"
+
+msgctxt "cancel.h"
+msgid "Discard this report?"
+msgstr "¿Descartar este reporte?"
+
+msgctxt "cancel.keep"
+msgid "Keep editing"
+msgstr "Seguir editando"
+
+msgctxt "cancel.text"
+msgid "Everything you entered, including photos, will be deleted."
+msgstr "Todo lo que escribió, incluidas las fotos, se eliminará."
+
+msgctxt "check.cancel"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "check.examples"
+msgid "Examples: a fire, a crime in progress, an injury, downed power lines, a gas smell, or water entering a home."
+msgstr "Ejemplos: un incendio, un delito en curso, una lesión, cables eléctricos caídos, olor a gas o agua entrando a una vivienda."
+
+msgctxt "check.h1"
+msgid "Is anyone in danger, or is this happening right now?"
+msgstr "¿Hay alguien en peligro, o está ocurriendo ahora mismo?"
+
+msgctxt "check.no"
+msgid "No, it is not an emergency"
+msgstr "No, no es una emergencia"
+
+msgctxt "check.redirect"
+msgid "Please answer this question first."
+msgstr "Primero responda esta pregunta."
+
+msgctxt "check.step"
+msgid "Step 1 of 4: Is this an emergency?"
+msgstr "Paso 1 de 4: ¿Es una emergencia?"
+
+msgctxt "check.unsure"
+msgid "Not sure"
+msgstr "No estoy seguro/a"
+
+msgctxt "check.yes"
+msgid "Yes"
+msgstr "Sí"
+
+msgctxt "common.back"
+msgid "Back"
+msgstr "Atrás"
+
+msgctxt "common.continue"
+msgid "Continue"
+msgstr "Continuar"
+
+msgctxt "common.newtab"
+msgid "(opens in a new tab)"
+msgstr "(se abre en una pestaña nueva)"
+
+msgctxt "common.required"
+msgid "(required)"
+msgstr "(obligatorio)"
+
+msgctxt "common.too_long"
+msgid "Use at most %(max)s characters."
+msgstr "Use como máximo %(max)s caracteres."
+
+msgctxt "common.wait"
+msgid "Please wait..."
+msgstr "Espere un momento..."
+
+msgctxt "details.counter"
+msgid "%(n)s of %(max)s characters"
+msgstr "%(n)s de %(max)s caracteres"
+
+msgctxt "details.date.error"
+msgid "The date cannot be in the future."
+msgstr "La fecha no puede ser futura."
+
+msgctxt "details.date.invalid"
+msgid "Enter a real date."
+msgstr "Escriba una fecha real."
+
+msgctxt "details.date.label"
+msgid "When did you notice it? (optional)"
+msgstr "¿Cuándo lo notó? (opcional)"
+
+msgctxt "details.desc.error"
+msgid "Describe the issue in at least 10 characters."
+msgstr "Describa el problema con al menos 10 caracteres."
+
+msgctxt "details.desc.hint"
+msgid "Do not include names, phone numbers or other personal details."
+msgstr "No incluya nombres, números de teléfono ni otros datos personales."
+
+msgctxt "details.desc.label"
+msgid "Describe the issue"
+msgstr "Describa el problema"
+
+msgctxt "details.email.error"
+msgid "Enter a valid email address or leave it empty."
+msgstr "Escriba un correo electrónico válido o déjelo en blanco."
+
+msgctxt "details.email.hint"
+msgid "We use it only to tell you when this report changes."
+msgstr "Lo usamos solo para avisarle cuando este reporte cambie."
+
+msgctxt "details.email.label"
+msgid "Email (optional, only for updates on this report)"
+msgstr "Correo electrónico (opcional, solo para novedades de este reporte)"
+
+msgctxt "details.h1"
+msgid "Details"
+msgstr "Detalles"
+
+msgctxt "details.photos.add"
+msgid "Add a photo"
+msgstr "Añadir una foto"
+
+msgctxt "details.photos.alt"
+msgid "Preview of %(name)s"
+msgstr "Vista previa de %(name)s"
+
+msgctxt "details.photos.busy"
+msgid "Photos cannot be added right now. Try again later. Your report is kept."
+msgstr "No se pueden añadir fotos en este momento. Inténtelo más tarde. Su reporte se conserva."
+
+msgctxt "details.photos.count"
+msgid "%(n)s of %(max)s photos added"
+msgstr "%(n)s de %(max)s fotos añadidas"
+
+msgctxt "details.photos.h"
+msgid "Photos (optional)"
+msgstr "Fotos (opcional)"
+
+msgctxt "details.photos.hint"
+msgid "Up to 3 photos, JPEG, PNG or WebP, up to 10 MB each. Avoid photos of people's faces or licence plates. Location data in photos is removed."
+msgstr "Hasta 3 fotos, JPEG, PNG o WebP, de hasta 10 MB cada una. Evite fotos de rostros de personas o de placas de vehículos. Los datos de ubicación de las fotos se eliminan."
+
+msgctxt "details.photos.limit"
+msgid "You have added too many photos for now. Try again later. Your report is kept."
+msgstr "Ha añadido demasiadas fotos por ahora. Inténtelo más tarde. Su reporte se conserva."
+
+msgctxt "details.photos.max"
+msgid "You can add up to 3 photos."
+msgstr "Puede añadir hasta 3 fotos."
+
+msgctxt "details.photos.progress"
+msgid "Uploading photo %(n)s of %(m)s: %(p)s%%"
+msgstr "Subiendo la foto %(n)s de %(m)s: %(p)s%%"
+
+msgctxt "details.photos.remove"
+msgid "Remove photo %(n)s: %(name)s"
+msgstr "Quitar la foto %(n)s: %(name)s"
+
+msgctxt "details.photos.size"
+msgid "%(name)s is larger than 10 MB."
+msgstr "%(name)s pesa más de 10 MB."
+
+msgctxt "details.photos.slow"
+msgid "Uploading photos can take a minute on a slow connection."
+msgstr "Subir fotos puede tardar un minuto con una conexión lenta."
+
+msgctxt "details.photos.type"
+msgid "%(name)s is not a JPEG, PNG or WebP image."
+msgstr "%(name)s no es una imagen JPEG, PNG o WebP."
+
+msgctxt "details.privacy"
+msgid "How we use your data"
+msgstr "Cómo usamos sus datos"
+
+msgctxt "details.step"
+msgid "Step 3 of 4: Details"
+msgstr "Paso 3 de 4: Detalles"
+
+msgctxt "details.uploading"
+msgid "Uploading..."
+msgstr "Subiendo..."
+
+msgctxt "done.another"
+msgid "Report another issue"
+msgstr "Reportar otro problema"
+
+msgctxt "done.browse"
+msgid "Browse reports"
+msgstr "Ver reportes"
+
+msgctxt "done.h1"
+msgid "Your report was received"
+msgstr "Su reporte fue recibido"
+
+msgctxt "done.label"
+msgid "Your reference number:"
+msgstr "Su número de referencia:"
+
+msgctxt "done.lookup"
+msgid "Check your report's status"
+msgstr "Consultar el estado de su reporte"
+
+msgctxt "done.review"
+msgid "Your report will be reviewed before it is published."
+msgstr "Su reporte será revisado antes de publicarse."
+
+msgctxt "done.save"
+msgid "Save this number. It is the only way to check your report."
+msgstr "Guarde este número. Es la única forma de consultar su reporte."
+
+msgctxt "done.title"
+msgid "Report received"
+msgstr "Reporte recibido"
+
+msgctxt "err.413"
+msgid "The upload is too large. Go back and add fewer or smaller photos."
+msgstr "El archivo es demasiado grande. Vuelva atrás y añada menos fotos o más pequeñas."
+
+msgctxt "err.413.title"
+msgid "Upload too large"
+msgstr "Archivo demasiado grande"
+
+msgctxt "g911.back"
+msgid "I answered by mistake - go back"
+msgstr "Me equivoqué: volver"
+
+msgctxt "g911.button"
+msgid "Call 911"
+msgstr "Llamar al 911"
+
+msgctxt "g911.h1"
+msgid "Call 911 now"
+msgstr "Llame al 911 ahora"
+
+msgctxt "g911.note"
+msgid "Do not use this site for emergencies. It is not monitored. Stay safe."
+msgstr "No use este sitio para emergencias. No se monitorea. Cuídese."
+
+msgctxt "g911.unsure"
+msgid "If you are not sure, call 911. They can help you decide."
+msgstr "Si no está seguro/a, llame al 911. Ellos pueden ayudarle a decidir."
+
+msgctxt "g911.yes"
+msgid "Call 911. If you cannot speak safely, you can text 911."
+msgstr "Llame al 911. Si no puede hablar con seguridad, puede enviar un mensaje de texto al 911."
+
+msgctxt "review.change"
+msgid "Change %(field)s"
+msgstr "Cambiar %(field)s"
+
+msgctxt "review.described"
+msgid "Described as: %(text)s"
+msgstr "Descrito como: %(text)s"
+
+msgctxt "review.fail"
+msgid "Your report was not sent. Please try again."
+msgstr "Su reporte no se envió. Inténtelo de nuevo."
+
+msgctxt "review.h1"
+msgid "Review your report"
+msgstr "Revise su reporte"
+
+msgctxt "review.label.category"
+msgid "Category"
+msgstr "Categoría"
+
+msgctxt "review.label.description"
+msgid "Description"
+msgstr "Descripción"
+
+msgctxt "review.label.email"
+msgid "Email"
+msgstr "Correo electrónico"
+
+msgctxt "review.label.location"
+msgid "Location"
+msgstr "Ubicación"
+
+msgctxt "review.label.noticed"
+msgid "Noticed on"
+msgstr "Notado el"
+
+msgctxt "review.label.photos"
+msgid "Photos"
+msgstr "Fotos"
+
+msgctxt "review.limit"
+msgid "Too many reports from your connection. Please try again later."
+msgstr "Demasiados reportes desde su conexión. Inténtelo más tarde."
+
+msgctxt "review.none"
+msgid "None / Not given"
+msgstr "Ninguna / No indicado"
+
+msgctxt "review.note"
+msgid "Your report will be reviewed before it is published. Submitting does not send it to Miami-Dade County."
+msgstr "Su reporte será revisado antes de publicarse. Al enviarlo, no se envía al Condado de Miami-Dade."
+
+msgctxt "review.sending"
+msgid "Sending..."
+msgstr "Enviando..."
+
+msgctxt "review.step"
+msgid "Step 4 of 4: Review your report"
+msgstr "Paso 4 de 4: Revise su reporte"
+
+msgctxt "review.submit"
+msgid "Submit report"
+msgstr "Enviar reporte"
+
+msgctxt "where.cat.error"
+msgid "Choose a category"
+msgstr "Elija una categoría"
+
+msgctxt "where.cat.legend"
+msgid "What is the issue?"
+msgstr "¿Cuál es el problema?"
+
+msgctxt "where.geo.busy"
+msgid "Finding your location..."
+msgstr "Buscando su ubicación..."
+
+msgctxt "where.geo.error"
+msgid "We could not get your location. Place the point on the map or describe the location instead."
+msgstr "No pudimos obtener su ubicación. Marque el punto en el mapa o describa la ubicación."
+
+msgctxt "where.h1"
+msgid "What and where"
+msgstr "Qué y dónde"
+
+msgctxt "where.loc.legend"
+msgid "Where is it?"
+msgstr "¿Dónde está?"
+
+msgctxt "where.map.fail"
+msgid "The map could not load. Describe the location in words instead."
+msgstr "No se pudo cargar el mapa. Describa la ubicación con palabras."
+
+msgctxt "where.map.label"
+msgid "Map. Use the arrow keys to move the map and plus and minus to zoom. Then choose Place point here."
+msgstr "Mapa. Use las flechas para mover el mapa y las teclas más y menos para acercar o alejar. Luego elija Marcar el punto aquí."
+
+msgctxt "where.outside"
+msgid "This location is outside Miami-Dade County. This tool only accepts reports inside the county."
+msgstr "Esta ubicación está fuera del Condado de Miami-Dade. Esta herramienta solo acepta reportes dentro del condado."
+
+msgctxt "where.place"
+msgid "Place point here"
+msgstr "Marcar el punto aquí"
+
+msgctxt "where.point.device"
+msgid "Point set from your device location."
+msgstr "Punto marcado con la ubicación de su dispositivo."
+
+msgctxt "where.point.none"
+msgid "No point set yet."
+msgstr "Aún no ha marcado un punto."
+
+msgctxt "where.point.remove"
+msgid "Remove point"
+msgstr "Quitar el punto"
+
+msgctxt "where.point.set"
+msgid "Point set on the map."
+msgstr "Punto marcado en el mapa."
+
+msgctxt "where.skipmap"
+msgid "Skip the map and describe the location in words"
+msgstr "Omitir el mapa y describir la ubicación con palabras"
+
+msgctxt "where.step"
+msgid "Step 2 of 4: What and where"
+msgstr "Paso 2 de 4: Qué y dónde"
+
+msgctxt "where.text.error"
+msgid "Describe the location (at least 5 characters) or place a point on the map."
+msgstr "Describa la ubicación (al menos 5 caracteres) o marque un punto en el mapa."
+
+msgctxt "where.text.label"
+msgid "Where is it? (street, cross street, landmark)"
+msgstr "¿Dónde está? (calle, calle transversal, punto de referencia)"
+
+msgctxt "where.text.summary"
+msgid "Describe the location in words instead"
+msgstr "Describir la ubicación con palabras"
+
+msgctxt "where.usemy"
+msgid "Use my location"
+msgstr "Usar mi ubicación"
