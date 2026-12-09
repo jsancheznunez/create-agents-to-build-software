@@ -10,7 +10,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from incident_reporting.staff import forms_accounts as texts
 from incident_reporting.staff.decorators import admin_required, staff_required
@@ -98,6 +98,7 @@ def change_password(request: HttpRequest) -> HttpResponse:
 
 
 @admin_required
+@require_safe
 def account_list(request: HttpRequest) -> HttpResponse:
     """All accounts with their role and status."""
     listing = StaffUser.objects.order_by("name", "id")

@@ -301,7 +301,7 @@ def test_duplicates_link_to_a_published_original_and_count_the_linked_reports() 
     assert page.label == "Closed: duplicate"
     original_page = public.get_published(original.public_id, "en")
     assert original_page is not None
-    assert original_page.duplicates_count == 2
+    assert original_page.duplicates_count == 1  # the rejected duplicate is not public (CR-01)
 
 
 def test_a_link_to_an_unpublished_original_is_not_shown() -> None:

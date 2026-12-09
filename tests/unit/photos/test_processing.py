@@ -109,7 +109,7 @@ def test_sr101_a_decompression_bomb_is_refused_before_any_pixel_is_decoded(
     with pytest.raises(PhotoTypeNotAllowed):
         processing.process_bytes(images.bomb_png_bytes(side, side), "bomb.png")
     assert time.monotonic() - started < 2
-    assert Image.MAX_IMAGE_PIXELS == 50_000_000
+    assert Image.MAX_IMAGE_PIXELS == 20_000_000  # SEC-021
 
 
 def test_sr094_the_third_concurrent_decode_waits(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -709,8 +709,8 @@ Parsed and validated once in `config/env.py` (WP-001). Each value comes from the
 | `LOCKOUT_THRESHOLD` / `LOCKOUT_MINUTES` | `5` / `15` | Failures per (email, network) and lock length (REQ-113, ADR-005 option B) |
 | `SIGNIN_ALERT_PER_DAY` | `50` | Cross-network failures per email that trigger `signin_attack_suspected` (no lock) |
 | `MIN_SUBMIT_SECONDS` | `5` | ADR-008 |
-| `PHOTO_MAX_PIXELS` | `50000000` | Checked before decode (ADR-007) |
-| `PHOTO_CONCURRENCY` / `PASSWORD_HASH_CONCURRENCY` | `2` / `2` | Process-wide semaphores (SR-094) |
+| `PHOTO_MAX_PIXELS` | `20000000` | Checked before decode (ADR-007); lowered from 50 MP by SEC-021 |
+| `PHOTO_CONCURRENCY` / `PASSWORD_HASH_CONCURRENCY` | `1` / `2` | Process-wide semaphores (SR-094); photo default lowered from 2 by SEC-021 |
 | `STAGING_MAX_BYTES` | `1073741824` (1 GiB) | Staging quota; above it new photos get 503 |
 | `STAFF_IDLE_MINUTES` / `STAFF_ABSOLUTE_HOURS` | `30` / `12` | REQ-113 |
 | `RETENTION_MONTHS_DEFAULT` | `12` | 1-12. Effective retention period until an administrator saves one (data-model 4.3). Never read by migrations |

@@ -1,12 +1,16 @@
 """Staff sign-in and account routes (contract section 2.2)."""
 
 from django.urls import path
+from django.views.generic import RedirectView
 
 from incident_reporting.staff import views_accounts, views_auth
 
 app_name = "staff"
 
 urlpatterns = [
+    # APPEND_SLASH is off on purpose, so the slash-less form is routed explicitly (BUG-002).
+    # It shares the "home" name (listed first, so reverse() prefers the later "staff/").
+    path("staff", RedirectView.as_view(url="/staff/", permanent=False), name="home"),
     path("staff/", views_auth.staff_home, name="home"),
     path("staff/sign-in", views_auth.sign_in, name="sign_in"),
     path("staff/sign-out", views_auth.sign_out, name="sign_out"),

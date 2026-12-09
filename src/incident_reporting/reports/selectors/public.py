@@ -281,7 +281,9 @@ def get_published(public_id: str, lang: str) -> PublicReport | None:
     )
     if row is None or row["public_lat"] is None or row["public_lng"] is None:
         return None  # a published report always has a public point (CHECK C3)
-    duplicates = Report.objects.filter(duplicate_of_id=row["id"]).count()
+    duplicates = Report.objects.filter(
+        duplicate_of_id=row["id"], status__in=_PUBLISHED_CODES
+    ).count()
     with translation.override(lang):
         status = ReportStatus(row["status"])
         return PublicReport(

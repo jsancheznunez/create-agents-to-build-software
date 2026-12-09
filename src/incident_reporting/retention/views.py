@@ -28,7 +28,10 @@ RECENT_RUNS = 5
 CONFIRM_TEMPLATE = "retention/run_confirm.html"
 SETTINGS_ROUTE = "retention:settings"
 RUNNING_MESSAGE = "A retention run is already in progress. Try again in a few minutes."
-FAILED_MESSAGE = "The retention run failed. Nothing was changed."
+FAILED_MESSAGE = (
+    "The retention run failed and stopped part way. Some reports may already have been "
+    "anonymised or deleted. Run it again to finish; repeating it is safe."
+)
 CONFIRM_MESSAGE = "Confirm the run to continue."
 
 

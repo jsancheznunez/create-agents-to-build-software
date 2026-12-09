@@ -138,7 +138,10 @@ def test_a_failed_run_shows_the_failure_message(
     headers = csrf(client)
     response = client.post("/staff/settings/retention/run", {"confirm": "yes"}, **headers)
     assert response.status_code == 500
-    assert "The retention run failed. Nothing was changed." in response.content.decode()
+    body = response.content.decode()
+    assert "The retention run failed" in body
+    assert "Nothing was changed" not in body  # batches may already be applied (CR-02)
+    assert "Run it again" in body
 
 
 def test_the_run_needs_a_csrf_token(administrator: StaffUser) -> None:
