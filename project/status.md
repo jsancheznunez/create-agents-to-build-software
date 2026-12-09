@@ -1,6 +1,6 @@
 # Status - Miami-Dade public incident reporting app
-Current step: 5 - Build, last tasks (TASK-004, 015); reduced scope, see ISS-008        Updated: 2026-12-08
-Overall: GREEN - steps 1-4 done; APR-001..003 approved under CEO delegation; build started.
+Current step: 9 - Present (WAITING ON CEO: APPROVE or REQUEST CHANGES)        Updated: 2026-12-09
+Overall: AMBER-GREEN - prototype built, 1603 tests pass, no S1/S2 bugs; scope reduced (ISS-008); final report presented.
 
 | Step | Status | Owner | Output |
 |---|---|---|---|
@@ -8,11 +8,11 @@ Overall: GREEN - steps 1-4 done; APR-001..003 approved under CEO delegation; bui
 | 2 Analyse | DONE | business-analyst (+ux, researcher) | project/specs/, project/design/, project/research/ |
 | 3 Design (+ APR M1) | DONE | software-architect | project/architecture/ (15 ADRs, contracts, 20 WPs, reviews) |
 | 4 Organise tasks | DONE | project-manager | project/backlog.md, project/sprints/ |
-| 5 Build | IN_PROGRESS | software-developer | src/, tests/ |
-| 6 Test | TODO | qa-tester | project/qa/ |
-| 7 Fix | TODO | software-developer | fixes + regression tests |
-| 8 Document | TODO | documentation-specialist | README, docs/, CHANGELOG.md |
-| 9 Present | TODO | project-manager | project/delivery/final-report.md |
+| 5 Build | DONE | software-developer | src/, tests/ |
+| 6 Test | DONE | qa-tester | project/qa/ |
+| 7 Fix | DONE | software-developer | fixes + regression tests |
+| 8 Document | DONE | documentation-specialist | README, docs/, CHANGELOG.md |
+| 9 Present | IN_PROGRESS (presented, waiting on CEO) | project-manager | project/delivery/final-report.md |
 
 ## Task tracker
 | Task | Owner | Status | Notes |
@@ -25,14 +25,14 @@ Overall: GREEN - steps 1-4 done; APR-001..003 approved under CEO delegation; bui
 | DB / security / devops reviews | specialists | DONE | applied |
 | APR M1/M4/M6 | project-manager | DONE | project/approvals/ |
 | Backlog and sprints | project-manager | DONE | project/backlog.md (TASK-001..020; 15 MUST), sprints 1-2 |
-| TASK-001 skeleton | software-developer | DONE (review pending) | 9f7c6a9 |
-| TASK-002+003 data model, domain core | software-developer | DONE (review pending) | b537086 |
-| TASK-005 photos | software-developer | DONE (review pending) | f1eb230 |
-| TASK-008, 010, 011 pages, staff sign-in, accounts | software-developer | DONE (review pending) | bec83be |
-| TASK-006+007 report wizard | software-developer | DONE (review pending) | f8df4f6 |
-| TASK-009, 012, 014 browse, moderation, retention | software-developer | DONE (review pending) | 88a3607; 1590 tests pass |
-| TASK-004 packaging, TASK-015 demo seed, wizard Spanish | software-developer | IN_PROGRESS | partial uncommitted files (Dockerfile, compose, devctl.py, demo/seeder.py, wizard/locale); one run finishes both |
-| Code review (one batched pass), QA + security, fixes, docs | reviewer, qa, security, docs | TODO | steps 5-8 |
+| TASK-001 skeleton | software-developer | DONE (reviewed) | 9f7c6a9 |
+| TASK-002+003 data model, domain core | software-developer | DONE (reviewed) | b537086 |
+| TASK-005 photos | software-developer | DONE (reviewed) | f1eb230 |
+| TASK-008, 010, 011 pages, staff sign-in, accounts | software-developer | DONE (reviewed) | bec83be |
+| TASK-006+007 report wizard | software-developer | DONE (reviewed) | f8df4f6 |
+| TASK-009, 012, 014 browse, moderation, retention | software-developer | DONE (reviewed) | 88a3607; 1590 tests pass |
+| TASK-004 packaging, TASK-015 demo seed, wizard Spanish | software-developer | DONE (reviewed) | caa3a11, 1a85a5d; Docker unverified |
+| Code review batch, QA rounds 1-2, security review, FIX-round-1, docs | reviewer, qa, security, developer, docs | DONE | see project/reviews, qa, security, docs/incident-app; BUG-001 accepted (ISS-009) |
 | TASK-013, 016, 017, 018, 019, 020 | - | DEFERRED | scope reduction, ISS-008 |
 
 ## Approvals
@@ -72,4 +72,4 @@ Fewer, larger tasks: (1) TASK-002+003, (2) public side TASK-005,006,007,008,009,
 Deferred: TASK-013 (moderator redact/correct and status changes after approval: reports can be approved or rejected but not moved to in-progress/resolved in the UI), TASK-016..020 (email updates, filters/search, teamwork, admin screens, extras). Lifecycle code exists in the domain core.
 
 ## Next up
-Sprint 1 build: TASK-001, then TASK-002 + TASK-004, TASK-003, then wave 3. Shared tree, integration branch incident-app-work, no push.
+CEO decision on project/delivery/final-report.md. On APPROVE nothing is merged, pushed, tagged or deployed (no M7 exists). On REQUEST CHANGES, route to step 2, 3 or 4.
