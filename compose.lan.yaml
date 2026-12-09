@@ -1,0 +1,13 @@
+# OPTIONAL override: expose the prototype to your local network (for example to try it on a phone).
+#   docker compose -f compose.yaml -f compose.lan.yaml up -d
+# WARNING: anyone on the network can then reach the app and the demo data. The staff area is
+# switched off here. Browser geolocation still needs HTTPS or localhost, so it will not work on a
+# phone over plain http. Replace 192.168.1.10 with this computer's address.
+services:
+  web:
+    environment:
+      STAFF_AREA_ENABLED: "false"
+      ALLOWED_HOSTS: "localhost,127.0.0.1,192.168.1.10"
+      SITE_BASE_URL: "http://192.168.1.10:8000"
+    ports: !override
+      - "0.0.0.0:${WEB_PORT:-8000}:8000"

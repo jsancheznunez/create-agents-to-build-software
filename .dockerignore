@@ -2,13 +2,18 @@
 .github
 .claude
 .env
+.env.*
+!.env.example
+.venv
+venv
 .mypy_cache
 .pytest_cache
 .ruff_cache
 __pycache__
 *.pyc
 *.sqlite3
-data
+/data
+/staticfiles
 docs
 project
 scripts
@@ -16,3 +21,5 @@ tests
 run*.json
 run*.err
 ceo-instruction.txt
+Dockerfile
+compose*.yaml

@@ -1,29 +1,96 @@
-# STUB from WP-001 part A. WP-004 (devops-engineer) owns this file from here on and adds the
-# hardening, healthchecks, Mailpit profile and LAN override described in ADR-004.
-# A fresh clone needs no .env: `docker compose up --build`.
+# Local stack (ADR-004, WP-004). A fresh clone needs no .env:   docker compose up --build
+# Requires Docker Compose >= 2.24 (env_file "required: false"). NOT RUN in the authoring sandbox.
+#
+# The first start generates every secret and the demo logins into the volume. Show them with:
+#   docker compose exec web python -m incident_reporting show_demo_credentials
+# Do not scale the worker (one replica only). The data volume must stay a named volume (SQLite WAL).
 name: incident-reporting
+
+x-app: &app
+  image: incident-reporting:local
+  env_file:
+    - path: .env
+      required: false
+  user: "10001:10001"
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m,mode=1777
+  init: true
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  pids_limit: 256
+  volumes:
+    - appdata:/data
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
 
 services:
   web:
+    <<: *app
     build: .
+    mem_limit: 2g
     ports:
-      - "127.0.0.1:8000:8000"
-    env_file:
-      - path: .env
-        required: false
-    volumes:
-      - appdata:/data
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
 
   worker:
-    build: .
-    command: ["python", "-m", "incident_reporting", "run_worker"]
-    env_file:
-      - path: .env
-        required: false
-    volumes:
-      - appdata:/data
+    <<: *app
+    # Same image, no migrate or seed: only web does that.
+    entrypoint: ["sh", "/app/docker/entrypoint-worker.sh"]
+    mem_limit: 512m
+    stop_grace_period: 30s
     depends_on:
-      - web
+      web:
+        condition: service_healthy
+    healthcheck:
+      # Healthy while /tmp/worker.heartbeat is younger than 2 x HOUSEKEEPING_INTERVAL_SECONDS
+      # (at least 180 s). run_worker touches it every 60 s at most.
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os,sys,time; limit=max(180,2*int(os.environ.get('HOUSEKEEPING_INTERVAL_SECONDS','3600'))); sys.exit(0 if time.time()-os.path.getmtime('/tmp/worker.heartbeat')<limit else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+
+  # Optional mailbox for email updates: COMPOSE_PROFILES=email in .env (and FEATURE_EMAIL_UPDATES=true).
+  # The tag is pinned; verify it, and the variable names, when email is first enabled (WP-016).
+  mailpit:
+    profiles: ["email"]
+    image: axllent/mailpit:v1.21
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      MP_MAX_MESSAGES: "500"
+      MP_DISABLE_VERSION_CHECK: "1"
+    ports:
+      - "127.0.0.1:8025:8025"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   appdata:

@@ -1,25 +1,47 @@
-# STUB from WP-001 part A. WP-004 (devops-engineer) owns this file and adds up/reset/smoke/audit
-# and the devctl.py wrapper. Targets here work against the active Python environment.
-.PHONY: install lint format typecheck test up down
+# Thin wrapper. The logic lives in scripts/devctl.py (works without make, e.g. on Windows:
+# py scripts\devctl.py up). Override the interpreter with: make PY=python3.12 ci
+PY ?= python3
+DEVCTL = $(PY) scripts/devctl.py
+
+.PHONY: help install up down reset logs credentials retention smoke local ci lint format typecheck test audit
+
+help:
+	@$(DEVCTL) --help
 
 install:
-	python -m pip install -r requirements-dev.lock
+	$(PY) -m pip install -r requirements-dev.lock
 
-lint:
-	ruff check .
-	ruff format --check .
-
-format:
-	ruff format .
-
-typecheck:
-	mypy src
-
-test:
-	pytest tests/unit tests/integration
-
+# Docker path
 up:
-	docker compose up --build
-
+	@$(DEVCTL) up
 down:
-	docker compose down
+	@$(DEVCTL) down
+reset:
+	@$(DEVCTL) reset
+logs:
+	@$(DEVCTL) logs
+credentials:
+	@$(DEVCTL) credentials
+retention:
+	@$(DEVCTL) retention
+smoke:
+	@$(DEVCTL) smoke
+
+# No-Docker path
+local:
+	@$(DEVCTL) local
+
+# Checks (host Python)
+ci:
+	@$(DEVCTL) ci
+lint:
+	$(PY) -m ruff check .
+	$(PY) -m ruff format --check .
+format:
+	$(PY) -m ruff format .
+typecheck:
+	$(PY) -m mypy src
+test:
+	$(PY) -m pytest -q
+audit:
+	$(PY) -m pip_audit -r requirements.lock
