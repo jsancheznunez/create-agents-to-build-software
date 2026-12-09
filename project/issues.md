@@ -66,3 +66,14 @@
 - Options: 1. Defer TASK-013 and SHOULD/COULD tasks 016-020 (chosen). 2. Build everything (not affordable). 3. Stop (rejected).
 - Impact: moderators can approve or reject reports and photos but cannot redact text or move approved reports to in progress/resolved/closed in the UI; no email updates, no filters/search, no admin screens (categories and settings come from seed data). Stories affected: STORY-023, 024 (MUST) and all SHOULD/COULD.
 - Resolution: listed prominently in the final report for the CEO.
+
+### ISS-009 - Reports with only a typed location cannot be published (BUG-001) (opened 2026-12-09)
+- Status: ACCEPTED limitation
+- Problem: approval of a report without a map pin is refused and the "set map point" screen belongs to deferred STORY-023 (501).
+- Options: 1. Keep deferred; demo with map pins (chosen, lowest effort). 2. Build the set-map-point part of STORY-023 (needs a scope decision; costs budget).
+- Resolution: option 1. The user guide says to place a pin. Listed in the final report. Also: published reports cannot be redacted in the UI (CR-08, same cause ISS-008).
+
+### ISS-010 - Dependency hashes, CI and Docker verification missing (SEC-018, SR-150/151/154) (opened 2026-12-09)
+- Status: ACCEPTED deviation (M5-type, local prototype)
+- Problem: requirements.lock has no hashes; no hosted CI (pushing is not allowed); Docker never built here; tests ran on Python 3.13 not 3.12.
+- Resolution: `python3 scripts/devctl.py ci` runs lint, types, tests and pip-audit locally. pip-audit on requirements.lock found no known vulnerabilities. Must be done before any real deployment (needs its own M7). Listed in the final report.
