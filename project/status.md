@@ -1,5 +1,5 @@
 # Status - Miami-Dade public incident reporting app
-Current step: 5 - Build (reduced scope, see ISS-008)        Updated: 2026-12-08
+Current step: 5 - Build, last tasks (TASK-004, 015); reduced scope, see ISS-008        Updated: 2026-12-08
 Overall: GREEN - steps 1-4 done; APR-001..003 approved under CEO delegation; build started.
 
 | Step | Status | Owner | Output |
@@ -29,9 +29,10 @@ Overall: GREEN - steps 1-4 done; APR-001..003 approved under CEO delegation; bui
 | TASK-002+003 data model, domain core | software-developer | DONE (review pending) | b537086 |
 | TASK-005 photos | software-developer | DONE (review pending) | f1eb230 |
 | TASK-008, 010, 011 pages, staff sign-in, accounts | software-developer | DONE (review pending) | bec83be |
-| TASK-006+007 report wizard | software-developer | IN_PROGRESS | partial files uncommitted; developer verifies and completes |
-| TASK-009 browse, TASK-012 moderation, TASK-014 retention | software-developer | TODO | next run |
-| TASK-004 packaging, TASK-015 demo data | devops / developer | TODO | |
+| TASK-006+007 report wizard | software-developer | DONE (review pending) | f8df4f6 |
+| TASK-009, 012, 014 browse, moderation, retention | software-developer | DONE (review pending) | 88a3607; 1590 tests pass |
+| TASK-004 packaging, TASK-015 demo seed, wizard Spanish | software-developer | IN_PROGRESS | partial uncommitted files (Dockerfile, compose, devctl.py, demo/seeder.py, wizard/locale); one run finishes both |
+| Code review (one batched pass), QA + security, fixes, docs | reviewer, qa, security, docs | TODO | steps 5-8 |
 | TASK-013, 016, 017, 018, 019, 020 | - | DEFERRED | scope reduction, ISS-008 |
 
 ## Approvals
