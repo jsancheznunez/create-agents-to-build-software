@@ -42,7 +42,9 @@ def _submit_report(client: Client, description: str, point: tuple[str, str]) -> 
     return found[0]
 
 
-@pytest.mark.parametrize("path", ["/", "/about", "/privacy", "/lookup", "/reports", "/report/check"])
+@pytest.mark.parametrize(
+    "path", ["/", "/about", "/privacy", "/lookup", "/reports", "/report/check"]
+)
 @pytest.mark.parametrize("lang", ["en", "es"])
 def test_story_001_ac1_ac4_911_banner_first_with_tel_link_and_no_dismiss(
     client: Client, path: str, lang: str
@@ -97,7 +99,8 @@ def test_story_007_ac1_ac2_description_boundaries(client: Client) -> None:
         r'name="category" value="([^"]+)"', client.get("/report/where").content.decode()
     )[0]
     client.post(
-        "/report/where", {"category": category, "location_text": "Corner of A and B", "action": "continue"}
+        "/report/where",
+        {"category": category, "location_text": "Corner of A and B", "action": "continue"},
     )
     for text, status in (("a" * 9, 400), ("a" * 10, 303), ("a" * 2000, 303), ("a" * 2001, 400)):
         reply = client.post("/report/details", {"description": text, "action": "continue"})
@@ -108,7 +111,9 @@ def test_story_010_012_014_submit_lookup_and_browse_privacy(
     client: Client, settings: object, make_staff: Callable[..., StaffUser]
 ) -> None:
     settings.MIN_SUBMIT_SECONDS = 0  # type: ignore[attr-defined]
-    reference = _submit_report(client, "QA pothole near the school entrance", ("25.7617", "-80.1918"))
+    reference = _submit_report(
+        client, "QA pothole near the school entrance", ("25.7617", "-80.1918")
+    )
     # AC (STORY-010 AC5): reloading the confirmation shows the same reference, no second report
     assert REFERENCE.findall(client.get("/report/done").content.decode())[0] == reference
 
@@ -116,14 +121,18 @@ def test_story_010_012_014_submit_lookup_and_browse_privacy(
     lookup = Client()
     reply = lookup.post("/lookup", {"reference": reference})
     body = reply.content.decode()
-    assert reply.status_code == 200 and "Awaiting review" in body and "<img" not in body
+    assert reply.status_code == 200
+    assert "Awaiting review" in body
+    assert "<img" not in body
     assert lookup.post("/lookup", {"reference": "AAAA-BBBB-CCCC"}).status_code == 404
 
     # STORY-014: nothing unapproved in the public list or the map data, no exact coordinates
     anon = Client()
     assert "QA pothole" not in anon.get("/reports").content.decode()
     points = anon.get("/api/v1/public/map-points").content.decode()
-    assert "25.7617" not in points and "-80.1918" not in points and "@" not in points
+    assert "25.7617" not in points
+    assert "-80.1918" not in points
+    assert "@" not in points
 
 
 def test_story_019_031_staff_pages_need_sign_in_and_admin_pages_need_admin(
